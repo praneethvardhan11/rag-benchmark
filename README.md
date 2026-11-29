@@ -9,21 +9,31 @@ Every team building a RAG system asks the same questions: what chunk size? Keywo
 New to the project? Start with **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
 ## Results
+## Results
 
-Sample data: 10 documents, 30 questions, top 3 results checked.
+### SciFact benchmark (5,183 scientific abstracts, 300 questions, top 10 results)
 
-![Retrieval quality by setup](results/sample/mrr_by_setup.png)
+![SciFact results](results/scifact/mrr_by_setup.png)
 
-| Rank | Retriever | Chunk size | Hit rate@3 | MRR@3 | ms/query |
+| Rank | Retriever | Chunk size | Hit rate@10 | MRR@10 | ms/query |
 |---|---|---|---|---|---|
-| 1 | dense | 200 | 100% | 0.967 | ~5* |
-| 2 | dense | 800 | 100% | 0.950 | 5.20 |
-| 3 | hybrid | 800 | 97% | 0.950 | 5.06 |
-| 7 | bm25 | 800 | 97% | 0.933 | 0.01 |
+| 1 | hybrid | 2000 | 85% | 0.664 | 12.7 |
+| 2 | hybrid | 1000 | 84% | 0.650 | 24.6 |
+| 3 | hybrid | 500 | 81% | 0.646 | 29.1 |
+| 4 | dense | 500 | 80% | 0.636 | 13.9 |
+| 5 | bm25 | 2000 | 80% | 0.628 | 5.0 |
+| 9 | bm25 | 500 | 76% | 0.586 | 67.9 |
 
-\*Measured 65 ms because the first run included model warm-up. Other dense runs show about 5 ms.
+**Key findings**
 
-**Key finding:** Semantic search found the right document for every question, while keyword search missed one or two where the question used different words than the document ("get my money back" vs. "refund"). Keyword search was about 500x faster. Next: testing on SciFact (5,183 documents, 300 questions), where the gap between methods should be larger.
+- **The right setup improved ranking quality (MRR) by 13%:** 0.586 for the worst setup vs. 0.664 for the best, on the same data with the same model.
+- **Hybrid search beat both single methods at every chunk size**, raising hit rate from 80% to 85%.
+- **Each method prefers a different chunk size.** Keyword search does best with large chunks and semantic search with small ones. For short documents like abstracts, keeping each document whole worked best.
+- **Trade-off:** hybrid took about 13 ms per query vs. 5 ms for the best keyword setup.
+
+### Sample data (10 documents, 30 questions, top 3 results)
+
+Semantic search reached a 100% hit rate, vs. 97% for keyword search, which missed questions phrased differently from the documents ("get my money back" vs. "refund"). Full table: [results/sample/results.md](results/sample/results.md).
 
 ## How it works
 
@@ -86,7 +96,7 @@ docker run --rm -v "$PWD/results:/app/results" ragbench
 
 ## Roadmap
 
-- [ ] Run on SciFact and publish results
+- [x] Run on SciFact and publish results
 - [ ] Fix latency measurement (add model warm-up)
 - [ ] Cross-encoder reranker
 - [ ] More embedding models (BGE, E5)
