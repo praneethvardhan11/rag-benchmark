@@ -47,6 +47,9 @@ def run_benchmark(
         retriever.index(chunks)
         index_s = time.perf_counter() - t0
 
+        if questions:  # warm-up query so model loading isn't counted as search time
+            retriever.search(questions[0].question, k)
+
         hits = rrs = recs = 0.0
         t0 = time.perf_counter()
         for q in questions:

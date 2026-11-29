@@ -120,3 +120,33 @@ def _normalise(v: np.ndarray) -> np.ndarray:
     v = np.asarray(v, dtype=float)
     norms = np.linalg.norm(v, axis=1, keepdims=True)
     return v / np.where(norms == 0, 1, norms)
+
+
+ScoreFn = Callable[[str, list[str]], np.ndarray]
+
+
+def cross_encoder_scorer(model_name: str) -> ScoreFn:
+    """Load a free local cross-encoder (reads question + passage together, ~90MB)."""
+    from sentence_transformers import CrossEncoder
+
+    model = CrossEncoder(model_name)
+    return lambda query, texts: np.asarray(model.predict([(query, t) for t in texts]))
+
+
+class RerankRetriever:
+    """Fetch `depth` candidates from a base retriever, then re-sort them with a cross-encoder."""
+
+    def __init__(self, base: Retriever, score: ScoreFn, depth: int = 30):
+        self.base, self.score, self.depth = base, score, depth
+        self.name = f"{base.name}+rerank"
+
+    def index(self, chunks: list[Chunk]) -> None:
+        self.base.index(chunks)
+
+    def search(self, query: str, k: int) -> list[Chunk]:
+        candidates = self.base.search(query, self.depth)
+        if not candidates:
+            return []
+        scores = self.score(query, [c.text for c in candidates])
+        order = np.argsort(-scores, kind="stable")[:k]
+        return [candidates[i] for i in order]

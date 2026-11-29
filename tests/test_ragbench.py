@@ -109,3 +109,15 @@ def test_benchmark_runs_and_reports(tmp_path):
     assert all(0 <= r.mrr <= r.hit_rate <= 1 for r in results)
     assert best(results).hit_rate > 0.5
     assert "| 1 | bm25 |" in to_markdown(results, k=3)
+
+
+def test_rerank_reorders_candidates():
+    from ragbench.retrievers import RerankRetriever
+
+    def prefer_gpu(query, texts):
+        return np.array([float("GPU" in t) for t in texts])
+
+    r = RerankRetriever(BM25Retriever(), prefer_gpu, depth=3)
+    r.index(CHUNKS)
+    assert r.name == "bm25+rerank"
+    assert r.search("refunds within 30 days", k=1)[0].doc_id == "gpu"

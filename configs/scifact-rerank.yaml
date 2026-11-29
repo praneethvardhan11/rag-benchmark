@@ -1,0 +1,13 @@
+# Does a reranker beat the best setup so far (hybrid, chunk size 2000)?
+# The first run downloads a free reranker model (~90 MB). Takes about 10-20 minutes.
+documents: data/scifact/docs
+questions: data/scifact/questions.jsonl
+output_dir: results/scifact-rerank
+k: 10
+
+embedding_model: all-MiniLM-L6-v2
+reranker_model: cross-encoder/ms-marco-MiniLM-L-6-v2
+retrievers: [hybrid, hybrid+rerank]
+
+chunking:
+  - {size: 2000, overlap: 0}
