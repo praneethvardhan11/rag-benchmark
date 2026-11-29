@@ -30,6 +30,8 @@ New to the project? Start with **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 - **Each method prefers a different chunk size.** Keyword search does best with large chunks and semantic search with small ones. For short documents like abstracts, keeping each document whole worked best.
 - **Trade-off:** hybrid took about 13 ms per query vs. 5 ms for the best keyword setup.
 
+**Does a reranker help?** Not here. Adding a cross-encoder reranker (`ms-marco-MiniLM-L-6-v2`) to the best setup lowered MRR slightly (0.664 to 0.658) and made queries 18x slower (13 ms to 224 ms). The likely reason is a domain mismatch: the reranker was trained on web search queries, not scientific claims, and the hybrid search was already ranking well. Lesson: measure rerankers on your own data before adding the latency. Full table: [results/scifact-rerank/results.md](results/scifact-rerank/results.md).
+
 ### Sample data (10 documents, 30 questions, top 3 results)
 
 Semantic search reached a 100% hit rate, vs. 97% for keyword search, which missed questions phrased differently from the documents ("get my money back" vs. "refund"). Full table: [results/sample/results.md](results/sample/results.md).
@@ -96,8 +98,8 @@ docker run --rm -v "$PWD/results:/app/results" ragbench
 ## Roadmap
 
 - [x] Run on SciFact and publish results
-- [ ] Fix latency measurement (add model warm-up)
-- [ ] Cross-encoder reranker
+- [x] Fix latency measurement (add model warm-up)
+- [x] Cross-encoder reranker
 - [ ] More embedding models (BGE, E5)
 - [ ] Answer-quality scoring with an LLM judge
 - [ ] Vector database backends (FAISS, Pinecone)
