@@ -1,0 +1,12 @@
+# First run: keyword search only. Needs no model download, finishes in about a second.
+documents: data/sample/docs
+questions: data/sample/questions.jsonl
+output_dir: results/quickstart
+k: 3                      # how many search results to check per question
+
+retrievers: [bm25]
+
+chunking:                 # each entry is one experiment
+  - {size: 200, overlap: 40}
+  - {size: 400, overlap: 80}
+  - {size: 800, overlap: 0}

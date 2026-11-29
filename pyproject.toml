@@ -1,0 +1,9 @@
+[project]
+name = "ragbench"
+version = "0.1.0"
+description = "Find the best RAG retrieval setup for your documents, with data."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

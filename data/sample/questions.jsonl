@@ -1,0 +1,30 @@
+{"question": "How many days do I have to get my money back on a monthly plan?", "relevant_docs": ["refund_policy"]}
+{"question": "Are GPU hours refundable?", "relevant_docs": ["refund_policy"]}
+{"question": "Is there a fee for refunding a yearly subscription?", "relevant_docs": ["refund_policy"]}
+{"question": "How much does an A100 GPU cost per hour?", "relevant_docs": ["gpu_instances"]}
+{"question": "What happens to spot instances when capacity is needed back?", "relevant_docs": ["gpu_instances"]}
+{"question": "Which GPU should I use for cheap inference?", "relevant_docs": ["gpu_instances"]}
+{"question": "Can I recover a file I deleted last week?", "relevant_docs": ["data_retention"]}
+{"question": "How long are database backups kept on Pro?", "relevant_docs": ["data_retention"]}
+{"question": "When is my data erased after I close my account?", "relevant_docs": ["data_retention"]}
+{"question": "Can I use text messages as my second login factor?", "relevant_docs": ["security_mfa"]}
+{"question": "How often do API keys expire?", "relevant_docs": ["security_mfa"]}
+{"question": "What do I need to regain access if I lose my security key?", "relevant_docs": ["security_mfa"]}
+{"question": "Which plan includes phone support?", "relevant_docs": ["support_plans"]}
+{"question": "How fast does Enterprise support respond when production is down?", "relevant_docs": ["support_plans", "incident_response"]}
+{"question": "What is the maximum embedding dimension supported?", "relevant_docs": ["vector_search"]}
+{"question": "Can I filter vector search results by metadata?", "relevant_docs": ["vector_search"]}
+{"question": "Does the vector database support combining keyword and semantic search?", "relevant_docs": ["vector_search"]}
+{"question": "Why is the first request slow after my endpoint was idle?", "relevant_docs": ["model_serving"]}
+{"question": "How do I test a new model version on a small share of traffic?", "relevant_docs": ["model_serving"]}
+{"question": "What metrics do serving endpoints report?", "relevant_docs": ["model_serving"]}
+{"question": "How many days a week can I work from home?", "relevant_docs": ["remote_work"]}
+{"question": "Is there money for buying a desk and monitor for my home office?", "relevant_docs": ["remote_work"]}
+{"question": "Do I need permission to work abroad for two months?", "relevant_docs": ["remote_work"]}
+{"question": "Who needs to approve a 700 dollar purchase?", "relevant_docs": ["expenses"]}
+{"question": "What is the deadline for submitting receipts?", "relevant_docs": ["expenses"]}
+{"question": "Can I fly premium economy on a long trip?", "relevant_docs": ["expenses"]}
+{"question": "How quickly must on-call engineers acknowledge a page?", "relevant_docs": ["incident_response"]}
+{"question": "What goes into a postmortem?", "relevant_docs": ["incident_response"]}
+{"question": "Do customers get compensation after a major outage?", "relevant_docs": ["incident_response"]}
+{"question": "What happens to an idle GPU machine if I forget about it?", "relevant_docs": ["gpu_instances"]}

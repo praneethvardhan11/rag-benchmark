@@ -1,0 +1,14 @@
+# Real public benchmark: SciFact (5,183 science abstracts, 300 test questions).
+# Run `python scripts/download_scifact.py` first.
+documents: data/scifact/docs
+questions: data/scifact/questions.jsonl
+output_dir: results/scifact
+k: 10
+
+embedding_model: all-MiniLM-L6-v2
+retrievers: [bm25, dense, hybrid]
+
+chunking:
+  - {size: 500, overlap: 100}
+  - {size: 1000, overlap: 200}
+  - {size: 2000, overlap: 0}

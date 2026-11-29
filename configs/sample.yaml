@@ -1,0 +1,14 @@
+# Full comparison on the sample data: keyword vs semantic vs hybrid search.
+# The first run downloads a free embedding model (~90 MB).
+documents: data/sample/docs
+questions: data/sample/questions.jsonl
+output_dir: results/sample
+k: 3
+
+embedding_model: all-MiniLM-L6-v2
+retrievers: [bm25, dense, hybrid]
+
+chunking:
+  - {size: 200, overlap: 40}
+  - {size: 400, overlap: 80}
+  - {size: 800, overlap: 0}
