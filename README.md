@@ -9,7 +9,6 @@ Every team building a RAG system asks the same questions: what chunk size? Keywo
 New to the project? Start with **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
 ## Results
-## Results
 
 ### SciFact benchmark (5,183 scientific abstracts, 300 questions, top 10 results)
 
