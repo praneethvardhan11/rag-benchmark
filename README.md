@@ -2,7 +2,7 @@
 
 **Find the best retrieval setup for your documents, with data instead of guesswork.**
 
-![tests](https://github.com/YOUR-USERNAME/rag-benchmark/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/praneethvardhan11/rag-benchmark/actions/workflows/tests.yml/badge.svg)
 
 Every team building a RAG system asks the same questions: what chunk size? Keyword, semantic, or hybrid search? Most guess. `ragbench` runs every combination on your documents and test questions, then reports which setup finds the right information most often, and how fast.
 
@@ -10,17 +10,20 @@ New to the project? Start with **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
 ## Results
 
-*Sample data (10 documents, 30 questions, top 3 results). Replace with your SciFact results.*
+Sample data: 10 documents, 30 questions, top 3 results checked.
+
+![Retrieval quality by setup](results/sample/mrr_by_setup.png)
 
 | Rank | Retriever | Chunk size | Hit rate@3 | MRR@3 | ms/query |
 |---|---|---|---|---|---|
-| 1 | bm25 | 800 | 97% | 0.933 | 0.01 |
-| 2 | bm25 | 400 | 97% | 0.928 | 0.02 |
-| 3 | bm25 | 200 | 93% | 0.917 | 0.03 |
+| 1 | dense | 200 | 100% | 0.967 | ~5* |
+| 2 | dense | 800 | 100% | 0.950 | 5.20 |
+| 3 | hybrid | 800 | 97% | 0.950 | 5.06 |
+| 7 | bm25 | 800 | 97% | 0.933 | 0.01 |
 
-<!-- Add: ![chart](results/scifact/mrr_by_setup.png) -->
+\*Measured 65 ms because the first run included model warm-up. Other dense runs show about 5 ms.
 
-**Key finding:** *(one or two sentences once you have real-data results, e.g. "Hybrid search beat keyword-only by X points of MRR on SciFact, at Y times the latency.")*
+**Key finding:** Semantic search found the right document for every question, while keyword search missed one or two where the question used different words than the document ("get my money back" vs. "refund"). Keyword search was about 500x faster. Next: testing on SciFact (5,183 documents, 300 questions), where the gap between methods should be larger.
 
 ## How it works
 
@@ -41,22 +44,22 @@ Scores are measured at the **document level**: a result counts if it comes from 
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/rag-benchmark
+git clone https://github.com/praneethvardhan11/rag-benchmark
 cd rag-benchmark
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                               # 14 tests
-python -m ragbench --config configs/quickstart.yaml  # keyword only, 1 second
-python -m ragbench --config configs/sample.yaml      # full comparison
+pytest                                                # 14 tests
+python3 -m ragbench --config configs/quickstart.yaml  # keyword only, 1 second
+python3 -m ragbench --config configs/sample.yaml      # full comparison
 ```
 
 Run on a real public benchmark (SciFact: 5,183 documents, 300 questions):
 
 ```bash
 pip install datasets
-python scripts/download_scifact.py
-python -m ragbench --config configs/scifact.yaml
+python3 scripts/download_scifact.py
+python3 -m ragbench --config configs/scifact.yaml
 ```
 
 Or with Docker:
@@ -83,10 +86,11 @@ docker run --rm -v "$PWD/results:/app/results" ragbench
 
 ## Roadmap
 
+- [ ] Run on SciFact and publish results
+- [ ] Fix latency measurement (add model warm-up)
 - [ ] Cross-encoder reranker
 - [ ] More embedding models (BGE, E5)
 - [ ] Answer-quality scoring with an LLM judge
-- [ ] Cost per 1,000 queries
 - [ ] Vector database backends (FAISS, Pinecone)
 
 ## License

@@ -125,7 +125,7 @@ tests/           automatic checks
 
 ## Part 4: Put it on GitHub (~20 minutes)
 
-**1. Create a GitHub account** at [github.com](https://github.com) if you don't have one. Pick a professional username (e.g. `praneethvardhan`), since recruiters will see it.
+**1. Create a GitHub account** at [github.com](https://github.com) if you don't have one. Pick a professional username (e.g. `praneethvardhan11`), since recruiters will see it.
 
 **2. Create an empty repository:** click **+** (top right) → **New repository**.
 
