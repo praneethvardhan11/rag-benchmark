@@ -13,10 +13,13 @@ from __future__ import annotations
 import json
 import math
 import re
+import time
 from dataclasses import asdict, dataclass
+from typing import Callable
 
-from .chunking import Chunk
-from .data import Question
+from .chunking import Chunk, chunk_documents
+from .data import Document, Question
+from .retrievers import Retriever
 
 VERDICTS = ("SUPPORT", "CONTRADICT", "NOT_ENOUGH_INFO")
 
@@ -184,3 +187,61 @@ def score(setup: str, results: list[ClaimResult], llm_calls: int, cache_hits: in
         cache_hits=cache_hits,
         seconds_per_claim=seconds / len(results) if results else math.nan,
     )
+
+
+def run_answers(
+    docs: list[Document],
+    questions: list[Question],
+    setups: list[tuple[str, int, int]],
+    factories: dict[str, Callable[[], Retriever]],
+    client,
+    context_k: int,
+    progress: Callable[[str], None] = print,
+) -> tuple[list[AnswerScore], list[dict]]:
+    """setups: [(retriever name, chunk size, overlap)]. `client` has .complete(prompt) and, if cached, .calls/.hits."""
+    unlabeled = sum(1 for q in questions if not q.label or not q.evidence_docs)
+    if unlabeled:
+        raise ValueError(
+            f"{unlabeled} of {len(questions)} questions have no gold label/evidence_docs. The answer stage needs "
+            "labeled claims: run scripts/download_scifact.py to create data/scifact/questions.jsonl with labels."
+        )
+
+    scores, details = [], []
+    for name, size, overlap in setups:
+        setup = f"{name}/{size}"
+        progress(f"  answering with {setup} ({len(questions)} claims, top {context_k} passages)...")
+        retriever = factories[name]()
+        retriever.index(chunk_documents(docs, size, overlap))
+        calls0, hits0 = getattr(client, "calls", 0), getattr(client, "hits", 0)
+        t0 = time.perf_counter()
+        results = []
+        for q in questions:
+            passages = retriever.search(q.question, context_k)
+            reply = client.complete(build_prompt(q.question, passages))
+            shown = tuple(dict.fromkeys(c.doc_id for c in passages))
+            result = ClaimResult(q, expected_verdict(q, list(shown)), parse_reply(reply), shown, reply)
+            results.append(result)
+            details.append(
+                {
+                    "setup": setup,
+                    "claim": q.question,
+                    "expected": result.expected,
+                    "verdict": result.parsed.verdict,
+                    "correct": result.expected is not None and result.parsed.verdict == result.expected,
+                    "cited_docs": " ".join(result.parsed.cited_docs),
+                    "shown_docs": " ".join(shown),
+                    "gold_docs": " ".join(sorted(q.evidence_docs or {})),
+                    "format_ok": result.parsed.format_ok,
+                    "reply": reply,
+                }
+            )
+        scores.append(
+            score(
+                setup,
+                results,
+                llm_calls=getattr(client, "calls", 0) - calls0,
+                cache_hits=getattr(client, "hits", 0) - hits0,
+                seconds=time.perf_counter() - t0,
+            )
+        )
+    return scores, details

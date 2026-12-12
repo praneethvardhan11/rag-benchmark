@@ -1,0 +1,41 @@
+# Answer quality on SciFact: does better retrieval give better answers?
+# 1. python scripts/download_scifact.py   (adds gold labels to data/scifact/questions.jsonl)
+# 2. Get a free Groq key (see GETTING_STARTED.md) and set GROQ_API_KEY
+# 3. python -m ragbench --config configs/scifact-answer.yaml
+# Every LLM reply is cached in .cache/llm/, so if a free-tier limit stops the run,
+# rerun the same command later and it continues where it stopped.
+documents: data/scifact/docs
+questions: data/scifact/questions.jsonl
+output_dir: results/scifact-answer
+k: 10
+
+embedding_model: all-MiniLM-L6-v2
+retrievers: [bm25, dense, hybrid]
+
+chunking:
+  - {size: 2000, overlap: 0}     # whole abstracts: a fair comparison between retrievers
+
+answer:
+  setups:
+    - {retriever: hybrid, chunk_size: 2000}
+    - {retriever: dense,  chunk_size: 2000}
+    - {retriever: bm25,   chunk_size: 2000}
+  context_k: 5                   # abstracts shown to the LLM per claim
+  max_questions: 100             # start with 100 claims; later set to null for all 300 (cached replies are reused)
+  cache_dir: .cache/llm
+  llm:
+    # Groq free tier (no credit card). Model names and limits change: check console.groq.com.
+    base_url: https://api.groq.com/openai/v1
+    model: llama-3.3-70b-versatile
+    api_key_env: GROQ_API_KEY
+    temperature: 0
+    requests_per_minute: 4       # keeps ~2.5k-token prompts under the free per-minute token limit
+
+    # Google Gemini free tier (OpenAI-compatible endpoint). Use a current model name from ai.google.dev.
+    # base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    # model: gemini-2.5-flash
+    # api_key_env: GEMINI_API_KEY
+
+    # Local model with Ollama (free, offline, no key): `ollama pull qwen2.5:7b` first.
+    # base_url: http://localhost:11434/v1
+    # model: qwen2.5:7b
