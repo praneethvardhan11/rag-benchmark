@@ -3,11 +3,13 @@
 Documents: every .txt / .md file in a folder. The file name (without extension) is the doc id.
 Questions: a .jsonl file, one per line:
     {"question": "How long is the refund window?", "relevant_docs": ["refund_policy"]}
+Optional fields for the answer-quality stage (claim verification):
+    "label": "SUPPORT" | "CONTRADICT", "evidence_docs": {"<doc id>": "SUPPORT" | "CONTRADICT"}
 """
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -21,6 +23,8 @@ class Document:
 class Question:
     question: str
     relevant_docs: frozenset[str]
+    label: str | None = None
+    evidence_docs: dict[str, str] | None = field(default=None, hash=False, compare=False)
 
 
 def load_documents(folder: str | Path) -> list[Document]:
@@ -45,5 +49,13 @@ def load_questions(path: str | Path) -> list[Question]:
         row = json.loads(line)
         if not row.get("relevant_docs"):
             raise ValueError(f"Line {n}: every question needs at least one relevant_docs entry")
-        questions.append(Question(row["question"], frozenset(row["relevant_docs"])))
+        evidence = row.get("evidence_docs")
+        questions.append(
+            Question(
+                row["question"],
+                frozenset(row["relevant_docs"]),
+                label=row.get("label"),
+                evidence_docs={str(k): v for k, v in evidence.items()} if evidence else None,
+            )
+        )
     return questions
