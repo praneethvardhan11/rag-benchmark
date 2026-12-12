@@ -9,7 +9,7 @@ import sys
 
 import yaml
 
-from .answering import run_answers
+from .answering import count_unlabeled, run_answers
 from .data import load_documents, load_questions
 from .llm import CachedClient, ChatClient, DailyLimitReached, LLMError
 from .report import answers_markdown, best, save, save_answers, to_markdown
@@ -85,13 +85,33 @@ def answer_setups(answer_cfg: dict, cfg: dict) -> list[tuple[str, int, int]]:
     return setups
 
 
-def run_answer_stage(cfg: dict, docs, questions, factories, setups) -> None:
+def prepare_answer_stage(cfg: dict, questions) -> tuple[list[tuple[str, int, int]], list, object]:
+    """Every check that can fail runs here, before the (possibly long) retrieval benchmark."""
     answer_cfg = cfg["answer"]
-    llm_cfg = answer_cfg["llm"]
+    setups = answer_setups(answer_cfg, cfg)
+    llm_cfg = answer_cfg.get("llm") or {}
+    missing = [k for k in ("base_url", "model") if not llm_cfg.get(k)]
+    if missing:
+        sys.exit(f"answer.llm needs {' and '.join(missing)} (see configs/scifact-answer.yaml for an example).")
     max_q = answer_cfg.get("max_questions")
     subset = questions[:max_q] if max_q else questions
+    unlabeled = count_unlabeled(subset)
+    if unlabeled:
+        sys.exit(
+            f"{unlabeled} of {len(subset)} questions in {cfg['questions']} have no gold label. The answer stage "
+            "needs labeled claims: run scripts/download_scifact.py to create them."
+        )
     try:
         client = build_client(llm_cfg, answer_cfg.get("cache_dir", ".cache/llm"))
+    except LLMError as e:
+        sys.exit(str(e))
+    return setups, subset, client
+
+
+def run_answer_stage(cfg: dict, docs, factories, setups, subset, client) -> None:
+    answer_cfg = cfg["answer"]
+    llm_cfg = answer_cfg["llm"]
+    try:
         print(f"\nAnswer quality: {len(subset)} claims x {len(setups)} setups with {llm_cfg['model']}")
         scores, details = run_answers(docs, subset, setups, factories, client, answer_cfg.get("context_k", 5))
     except DailyLimitReached as e:
@@ -112,11 +132,10 @@ def main(argv: list[str] | None = None) -> None:
     with open(args.config) as f:
         cfg = yaml.safe_load(f)
 
-    # Check the answer section before the (possibly long) retrieval run.
-    setups = answer_setups(cfg["answer"], cfg) if cfg.get("answer") else None
-
     docs = load_documents(cfg["documents"])
     questions = load_questions(cfg["questions"])
+    # Check the answer section (setups, LLM config, API key, labels) before the possibly long retrieval run.
+    answer = prepare_answer_stage(cfg, questions) if cfg.get("answer") else None
     k = cfg.get("k", 5)
     chunk_settings = [(c["size"], c["overlap"]) for c in cfg["chunking"]]
     factories = build_factories(
@@ -135,8 +154,8 @@ def main(argv: list[str] | None = None) -> None:
     print(f"\nBest setup: {winner.retriever} with chunk size {winner.chunk_size}")
     print("Saved: " + ", ".join(str(p) for p in paths.values()))
 
-    if cfg.get("answer"):
-        run_answer_stage(cfg, docs, questions, factories, setups)
+    if answer:
+        run_answer_stage(cfg, docs, factories, *answer)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,8 @@ gold labels, so no LLM judge is needed:
 - If the passages include at least one gold evidence doc, the expected verdict is that doc's label.
 - If they include none, the expected verdict is NOT_ENOUGH_INFO: the LLM is never penalised for
   evidence it was not shown, and any other answer counts as a hallucinated verdict.
+- SciFact's "not enough info" claims have no evidence anywhere, so their expected verdict is always
+  NOT_ENOUGH_INFO. They are scored separately (nei_claims, nei_correct).
 """
 from __future__ import annotations
 
@@ -140,6 +142,8 @@ class AnswerScore:
     setup: str
     n: int
     mixed_excluded: int
+    nei_claims: int
+    nei_correct: float
     evidence_found: float
     verdict_accuracy: float
     accuracy_when_found: float
@@ -163,8 +167,10 @@ def _mean(values: list[float]) -> float:
 
 def score(setup: str, results: list[ClaimResult], llm_calls: int, cache_hits: int, seconds: float) -> AnswerScore:
     graded = [r for r in results if r.expected is not None]
+    nei = [r for r in graded if r.question.label == "NOT_ENOUGH_INFO"]
+    with_evidence = [r for r in results if r.question.label != "NOT_ENOUGH_INFO"]
     found = [r for r in graded if r.gold_shown]
-    missed = [r for r in graded if not r.gold_shown]
+    missed = [r for r in graded if not r.gold_shown and r.question.label != "NOT_ENOUGH_INFO"]
     gold = lambda r: set(r.question.evidence_docs or {})  # noqa: E731
     with_citations = [r for r in results if r.parsed.cited_docs]
 
@@ -172,7 +178,9 @@ def score(setup: str, results: list[ClaimResult], llm_calls: int, cache_hits: in
         setup=setup,
         n=len(results),
         mixed_excluded=len(results) - len(graded),
-        evidence_found=_mean([float(bool(r.gold_shown)) for r in results]),
+        nei_claims=len(nei),
+        nei_correct=_mean([float(r.parsed.verdict == "NOT_ENOUGH_INFO") for r in nei]),
+        evidence_found=_mean([float(bool(r.gold_shown)) for r in with_evidence]),
         verdict_accuracy=_mean([float(r.parsed.verdict == r.expected) for r in graded]),
         accuracy_when_found=_mean([float(r.parsed.verdict == r.expected) for r in found]),
         correct_abstention=_mean([float(r.parsed.verdict == "NOT_ENOUGH_INFO") for r in missed]),
@@ -189,6 +197,11 @@ def score(setup: str, results: list[ClaimResult], llm_calls: int, cache_hits: in
     )
 
 
+def count_unlabeled(questions: list[Question]) -> int:
+    """Claims the answer stage can't grade: no label, or a SUPPORT/CONTRADICT label with no evidence docs."""
+    return sum(1 for q in questions if not q.label or (q.label != "NOT_ENOUGH_INFO" and not q.evidence_docs))
+
+
 def run_answers(
     docs: list[Document],
     questions: list[Question],
@@ -199,7 +212,7 @@ def run_answers(
     progress: Callable[[str], None] = print,
 ) -> tuple[list[AnswerScore], list[dict]]:
     """setups: [(retriever name, chunk size, overlap)]. `client` has .complete(prompt) and, if cached, .calls/.hits."""
-    unlabeled = sum(1 for q in questions if not q.label or not q.evidence_docs)
+    unlabeled = count_unlabeled(questions)
     if unlabeled:
         raise ValueError(
             f"{unlabeled} of {len(questions)} questions have no gold label/evidence_docs. The answer stage needs "

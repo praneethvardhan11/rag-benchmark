@@ -6,9 +6,9 @@
 Writes data/scifact/docs/*.txt and data/scifact/questions.jsonl
 
 It also adds the gold labels used by the answer-quality stage: for each claim, whether its
-evidence SUPPORTs or CONTRADICTs it, per evidence document. Those come from the original
-SciFact release (allenai). BEIR's SciFact "test" claims are SciFact's dev claims, so the
-script matches them by claim id and stops if they don't line up.
+evidence SUPPORTs or CONTRADICTs it, per evidence document, or NOT_ENOUGH_INFO when no abstract
+settles it. Those come from the original SciFact release (allenai). BEIR's SciFact "test" claims
+are SciFact's dev claims; labels are attached only where claim id and claim text both match.
 """
 import io
 import json
@@ -19,6 +19,9 @@ from collections import defaultdict
 from pathlib import Path
 
 from datasets import load_dataset
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ragbench.scifact import attach_labels, labels_from_claims  # noqa: E402
 
 SCIFACT_RELEASE = "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz"
 MIN_LABEL_MATCH = 0.95
@@ -40,43 +43,34 @@ for row in qrels:
         relevant[str(row["query-id"])].append(str(row["corpus-id"]))
 
 
-def load_scifact_labels() -> dict[str, dict]:
-    """claim id -> {"label": ..., "evidence_docs": {doc id: label}} from SciFact's dev claims."""
+def download_release_claims() -> list[dict]:
+    """SciFact's dev claims (BEIR's SciFact test set) from the official release archive."""
     print(f"Downloading SciFact labels from {SCIFACT_RELEASE} ...")
     with urllib.request.urlopen(SCIFACT_RELEASE, timeout=120) as resp:
         archive = tarfile.open(fileobj=io.BytesIO(resp.read()), mode="r:gz")
-    member = next(m for m in archive.getmembers() if m.name.endswith("claims_dev.jsonl"))
-    labels = {}
-    for line in archive.extractfile(member).read().decode("utf-8").splitlines():
-        claim = json.loads(line)
-        per_doc = {
-            str(doc_id): sets[0]["label"] for doc_id, sets in claim.get("evidence", {}).items() if sets
-        }
-        if not per_doc:
-            continue  # "not enough info" claims have no evidence and are not in BEIR's qrels
-        distinct = set(per_doc.values())
-        labels[str(claim["id"])] = {
-            "label": distinct.pop() if len(distinct) == 1 else "MIXED",
-            "evidence_docs": per_doc,
-        }
-    return labels
+    member = next((m for m in archive.getmembers() if m.name.endswith("claims_dev.jsonl")), None)
+    if member is None:
+        raise RuntimeError("claims_dev.jsonl not found in the SciFact release archive")
+    return [json.loads(line) for line in archive.extractfile(member).read().decode("utf-8").splitlines() if line.strip()]
 
-
-labels = load_scifact_labels()
-matched = sum(1 for qid in relevant if qid in labels)
-print(f"Matched gold labels for {matched} of {len(relevant)} questions.")
-if matched < MIN_LABEL_MATCH * len(relevant):
-    sys.exit(
-        f"Only {matched}/{len(relevant)} BEIR SciFact claims matched SciFact's labels by id. "
-        "The answer-quality stage needs these labels; please open an issue with this message."
-    )
 
 query_text = {str(q["_id"]): q["text"] for q in queries}
+try:
+    labels = labels_from_claims(download_release_claims())
+except Exception as e:  # labels are only needed for the answer stage; retrieval must still work
+    print(f"WARNING: could not download SciFact labels ({e}). Retrieval benchmarks work; the answer stage won't.")
+    labels = {}
+
+rows, matched = attach_labels(relevant, query_text, labels)
+print(f"Matched gold labels for {matched} of {len(rows)} questions.")
+if matched < MIN_LABEL_MATCH * len(rows):
+    print(
+        "WARNING: fewer than 95% of claims matched SciFact's labels by id and text. Retrieval benchmarks work; "
+        "the answer stage will refuse unlabeled claims. Please open an issue with this message."
+    )
+
 with (out / "questions.jsonl").open("w") as f:
-    for qid, doc_ids in relevant.items():
-        row = {"question": query_text[qid], "relevant_docs": doc_ids}
-        if qid in labels:
-            row.update(labels[qid])
+    for row in rows:
         f.write(json.dumps(row) + "\n")
 
 print(f"Wrote {len(corpus)} documents and {len(relevant)} questions to {out}")

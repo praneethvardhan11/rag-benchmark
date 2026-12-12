@@ -187,7 +187,7 @@ SciFact has 5,183 science abstracts and 300 test questions. Put the results tabl
 
 ---
 
-## Part 6: Answer quality with a free LLM (~30 minutes, then a few days of runs)
+## Part 6: Answer quality with a free LLM (~30 minutes to set up, then runs over several days)
 
 This checks whether better retrieval gives better *answers*: a free AI reads the retrieved abstracts and says whether each claim is supported, refuted, or not settled, and ragbench grades it against SciFact's answer key.
 
@@ -198,12 +198,13 @@ pip install datasets
 python scripts/download_scifact.py
 ```
 
-It should print `Matched gold labels for 300 of 300 questions` (or close). If it stops with a "matched" error, copy the message and ask Claude.
+It should print `Matched gold labels for 300 of 300 questions` (or close). If it prints a WARNING instead, retrieval benchmarks still work, but copy the message and ask Claude before running the answer stage.
 
 **2. Get a free Groq API key** (no credit card):
 
 1. Go to [console.groq.com](https://console.groq.com) and sign up.
 2. Open **API Keys** → **Create API Key**, and copy it. Treat it like a password: never put it in a file you commit.
+3. Check the model is still offered: open **Settings → Limits** and look for `llama-3.3-70b-versatile` and its daily limits. Groq changes models and free limits often. If it's gone, pick another listed model and put its name in `model:` in `configs/scifact-answer.yaml`.
 
 **3. Put the key in your terminal** (do this in every new terminal window):
 
@@ -222,6 +223,16 @@ python -m ragbench --config configs/scifact-answer.yaml
 ```
 
 Results land in `results/scifact-answer/`: `answers.md` (the table), `answers_by_setup.png` (the chart), and `answers_detail.csv` (every claim, what the AI said, and whether it was right: great for finding examples for a post).
+
+**How long it takes on a free tier.** Each claim sends about 2,000–2,500 tokens (5 abstracts). Free daily limits are often around 100,000–200,000 tokens, or a fixed number of requests, so expect roughly 40–80 answers a day:
+
+| Run | AI calls | Rough time on a free tier |
+|---|---|---|
+| 1 setup (hybrid) × 100 claims | 100 | 1–3 days |
+| 3 setups × 100 claims (the config's default) | 300 | 4–8 days |
+| 3 setups × 300 claims | 900 | 2–3 weeks |
+
+For the fastest first result, comment out the `dense` and `bm25` lines under `setups:` in the config, run hybrid first, then uncomment them: hybrid's answers stay cached.
 
 **If it stops with "rate limit" or "daily limit":** that's the free tier's cap. Every finished answer is saved in `.cache/llm/`, so run the same command again later (or tomorrow) and it continues where it stopped. Free-tier limits change often; check your current ones at console.groq.com under **Settings → Limits**.
 

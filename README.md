@@ -36,18 +36,19 @@ New to the project? Start with **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
 Retrieval scores say whether the right abstract was found. This stage checks what an LLM does with it. For each SciFact claim, a free LLM reads the top 5 abstracts from a retrieval setup and answers **SUPPORT**, **CONTRADICT** or **NOT_ENOUGH_INFO**, citing the abstracts it used. ragbench grades every answer against SciFact's own gold labels, so no LLM judge is needed.
 
-The grading is fair to the LLM: if the abstracts it was shown contain the gold evidence, the right answer is that evidence's label; if they don't, the right answer is NOT_ENOUGH_INFO, and anything else counts as a **hallucinated verdict**.
+The grading is fair to the LLM: if the abstracts it was shown contain the gold evidence, the right answer is that evidence's label; if they don't, the right answer is NOT_ENOUGH_INFO, and anything else counts as a **hallucinated verdict**. About a third of SciFact's claims are "not enough info" claims that no abstract settles, so they test whether the LLM admits that even when the abstracts look related.
 
 <!-- RESULTS: fill in after running configs/scifact-answer.yaml (results/scifact-answer/answers.md) -->
 _Results coming soon: first run on 100 claims with Llama 3.3 70B on Groq's free tier._
 
 | Metric | What it means |
 |---|---|
-| Evidence found | Share of claims where the shown abstracts include gold evidence |
+| Evidence found | Share of claims (that have evidence) where the shown abstracts include it |
 | Verdict accuracy | Share of claims answered correctly |
 | Accuracy when found | Verdict accuracy when the evidence was shown |
 | Correct abstention | When evidence was missing, share answered NOT_ENOUGH_INFO |
 | Hallucinated verdict | When evidence was missing, share answered SUPPORT or CONTRADICT anyway |
+| No-info claims answered correctly | For claims no abstract settles, share answered NOT_ENOUGH_INFO |
 | Citation precision / recall | Did it cite the gold abstracts, and all of the ones it was shown? |
 | Invalid citations | Share of answers citing an abstract it was never shown |
 | Format failures | Share of replies that weren't valid JSON with a known verdict |
@@ -71,7 +72,7 @@ Cite only doc ids that appear above. Reply with JSON only, no other text:
 {"verdict": "SUPPORT" | "CONTRADICT" | "NOT_ENOUGH_INFO", "cited_docs": ["<doc id>", ...]}
 ```
 
-Run it (needs the labeled SciFact download and a free API key; see [GETTING_STARTED.md](GETTING_STARTED.md#part-6-answer-quality-with-a-free-llm-30-minutes-then-a-few-days-of-runs)):
+Run it (needs the labeled SciFact download and a free API key; see [GETTING_STARTED.md](GETTING_STARTED.md#part-6-answer-quality-with-a-free-llm-30-minutes-to-set-up-then-runs-over-several-days)):
 
 ```bash
 python3 scripts/download_scifact.py

@@ -87,13 +87,15 @@ def _pct(x: float) -> str:
 def answers_markdown(scores: list, model: str = "") -> str:
     lines = [
         "| Setup | Claims | Evidence found | Verdict accuracy | Accuracy when found | Correct abstention "
-        "| Hallucinated verdict | Citation precision | Citation recall | Invalid citations | Format failures |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Hallucinated verdict | No-info claims answered correctly | Citation precision | Citation recall "
+        "| Invalid citations | Format failures |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for s in sorted(scores, key=lambda s: -(s.verdict_accuracy if s.verdict_accuracy == s.verdict_accuracy else -1)):
         lines.append(
             f"| {s.setup} | {s.n} | {_pct(s.evidence_found)} | {_pct(s.verdict_accuracy)} | "
             f"{_pct(s.accuracy_when_found)} | {_pct(s.correct_abstention)} | {_pct(s.hallucinated_verdict)} | "
+            f"{_pct(s.nei_correct)} ({s.nei_claims}) | "
             f"{_pct(s.citation_precision)} | {_pct(s.citation_recall)} | {_pct(s.invalid_citations)} | "
             f"{_pct(s.format_failures)} |"
         )
