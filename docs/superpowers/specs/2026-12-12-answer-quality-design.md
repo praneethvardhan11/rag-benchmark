@@ -58,6 +58,7 @@ The headline it should make possible: "Hybrid search found the evidence X% of th
 - Build the answer-quality stage first (before the fine-tuned reranker).
 - Use a free model by default.
 - Approach A.
+- Run plan: the strongest free model, **100 claims first**, then grow to all 300. `max_questions` takes the first N claims in file order (deterministic), so raising it reuses every cached reply and only calls the LLM for the new claims. Results from 100 claims are reported as early results with their wider uncertainty (about ±8 points).
 
 ## The design
 
@@ -83,6 +84,8 @@ For one claim and one retrieval setup, the LLM sees the top `context_k` retrieve
 
 This makes the score fair to the LLM: it is never penalized for evidence it was not shown.
 
+**Designer's call: evidence is judged at document level**, consistent with the rest of ragbench. A small chunk of a gold abstract may miss SciFact's rationale sentences, which would unfairly penalize small chunks. To keep the headline comparison fair, the default answer setups compare the three retrievers **at chunk size 2000** (whole abstracts for SciFact). A rationale-sentence check is a possible later refinement, noted as a known limitation in the README.
+
 ### The LLM call
 
 - One prompt template in `ragbench/answering.py` (a module-level constant). It gives the claim and the passages, each labeled with its doc id, and asks for JSON only:
@@ -95,6 +98,7 @@ This makes the score fair to the LLM: it is never penalized for evidence it was 
 
 - `ChatClient(base_url, model, api_key_env, temperature=0, timeout_s=60)` with one method `complete(prompt: str) -> str`, POSTing to `{base_url}/chat/completions` (the OpenAI-compatible shape that Groq, Gemini, Ollama, and OpenAI all accept).
 - Retries on HTTP 429 and 5xx with exponential backoff, honoring `Retry-After` when present; gives up after a configurable number of attempts and raises a clear error that says the cache keeps all finished calls, so rerunning resumes.
+- **Designer's call: limits.** Optional client-side pacing (`requests_per_minute` in the `llm:` config) to avoid constant 429s. If a 429's `Retry-After` is longer than a few minutes (a daily limit), the client stops right away with a "daily limit reached; rerun later, finished calls are cached" message instead of sleeping for hours.
 - Missing API key: clear error naming the env var (Ollama needs none; `api_key_env` may be omitted).
 - **Disk cache** wrapper: key = SHA-256 of (base_url, model, temperature, prompt). One JSON file per reply under `cache_dir` (default `.cache/llm/`, added to `.gitignore`). Cache hit = no network call.
 - Interface is a simple callable/protocol so tests inject a fake client.
@@ -107,10 +111,10 @@ An optional `answer:` section in the YAML config. Absent = today's behavior exac
 answer:
   setups:                     # which retrieval setups to answer with
     - {retriever: hybrid, chunk_size: 2000}
-    - {retriever: dense,  chunk_size: 500}
+    - {retriever: dense,  chunk_size: 2000}
     - {retriever: bm25,   chunk_size: 2000}
   context_k: 5                # passages given to the LLM
-  max_questions: null         # e.g. 30 for a quick, cheap run
+  max_questions: 100          # owner's choice: start at 100, later raise to 300 (null = all)
   llm:
     base_url: https://api.groq.com/openai/v1
     model: llama-3.3-70b-versatile
@@ -163,6 +167,10 @@ Using a fake client that returns scripted replies:
 
 - README: new "Answer quality" results section (after the real run), the prompt quoted, the model/provider/date named, the metric table explained in plain words, roadmap item ticked. Fix "14 tests" to the real count.
 - GETTING_STARTED: how to get a free Groq key (and the Gemini / Ollama alternatives), set the env var on Mac/Windows, and run a 30-claim quick run first.
+
+## Who runs what
+
+**Designer's call:** the build workspace cannot reach SciFact's sources or any LLM provider. The build delivers code, offline tests, the extended download script, and docs with clearly marked placeholders for results, model and date, plus a short run checklist. The owner runs the download and the LLM run with his own free key, then the README results are filled in from the real output. If the label id-match check fails on his machine, that is debugged then.
 
 ## Left to the builder
 
