@@ -66,7 +66,7 @@ This takes a few minutes the first time (it downloads PyTorch for the embedding 
 pytest
 ```
 
-You should see `48 passed`.
+You should see `56 passed`.
 
 **6. Run your first benchmark** (keyword search only, takes one second):
 

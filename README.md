@@ -112,7 +112,7 @@ cd rag-benchmark
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                                # 48 tests, offline
+pytest                                                # 56 tests, offline
 python3 -m ragbench --config configs/quickstart.yaml  # keyword only, 1 second
 python3 -m ragbench --config configs/sample.yaml      # full comparison
 ```
