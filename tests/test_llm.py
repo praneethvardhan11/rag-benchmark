@@ -97,3 +97,13 @@ def test_cache_key_differs_by_model(tmp_path):
     CachedClient(inner, tmp_path, ("url", "m1", 0.0)).complete("p")
     CachedClient(inner, tmp_path, ("url", "m2", 0.0)).complete("p")
     assert inner.n == 2
+
+
+def test_ssl_context_trusts_certifi_bundle():
+    """macOS python.org installs ship without CA certificates; we use certifi's bundle so HTTPS works."""
+    certifi = pytest.importorskip("certifi")
+    from ragbench.llm import ssl_context
+
+    ctx = ssl_context()
+    assert ctx.cert_store_stats()["x509_ca"] > 0
+    assert ctx.verify_mode.name == "CERT_REQUIRED"

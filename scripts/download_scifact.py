@@ -21,6 +21,7 @@ from pathlib import Path
 from datasets import load_dataset
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ragbench.llm import ssl_context  # noqa: E402
 from ragbench.scifact import attach_labels, labels_from_claims  # noqa: E402
 
 SCIFACT_RELEASE = "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz"
@@ -46,7 +47,7 @@ for row in qrels:
 def download_release_claims() -> list[dict]:
     """SciFact's dev claims (BEIR's SciFact test set) from the official release archive."""
     print(f"Downloading SciFact labels from {SCIFACT_RELEASE} ...")
-    with urllib.request.urlopen(SCIFACT_RELEASE, timeout=120) as resp:
+    with urllib.request.urlopen(SCIFACT_RELEASE, timeout=120, context=ssl_context()) as resp:
         archive = tarfile.open(fileobj=io.BytesIO(resp.read()), mode="r:gz")
     member = next((m for m in archive.getmembers() if m.name.endswith("claims_dev.jsonl")), None)
     if member is None:

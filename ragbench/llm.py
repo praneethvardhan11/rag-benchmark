@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -33,13 +34,26 @@ class Completer(Protocol):
     def complete(self, prompt: str) -> str: ...
 
 
+def ssl_context() -> ssl.SSLContext:
+    """Verify HTTPS with certifi's CA bundle when available.
+
+    Python from python.org on macOS ships without CA certificates, which makes every HTTPS call fail
+    with CERTIFICATE_VERIFY_FAILED. certifi (installed with requirements.txt) fixes that everywhere.
+    """
+    try:
+        import certifi
+    except ImportError:
+        return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 Transport = Callable[[str, dict, bytes, float], "tuple[int, dict, bytes]"]
 
 
 def urllib_transport(url: str, headers: dict, body: bytes, timeout: float) -> tuple[int, dict, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
             return resp.status, dict(resp.headers), resp.read()
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers or {}), e.read()
