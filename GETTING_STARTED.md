@@ -66,7 +66,7 @@ This takes a few minutes the first time (it downloads PyTorch for the embedding 
 pytest
 ```
 
-You should see `14 passed`.
+You should see `48 passed`.
 
 **6. Run your first benchmark** (keyword search only, takes one second):
 
@@ -187,6 +187,50 @@ SciFact has 5,183 science abstracts and 300 test questions. Put the results tabl
 
 ---
 
+## Part 6: Answer quality with a free LLM (~30 minutes, then a few days of runs)
+
+This checks whether better retrieval gives better *answers*: a free AI reads the retrieved abstracts and says whether each claim is supported, refuted, or not settled, and ragbench grades it against SciFact's answer key.
+
+**1. Download SciFact with its labels** (rerun this even if you downloaded SciFact before, so the labels get added):
+
+```bash
+pip install datasets
+python scripts/download_scifact.py
+```
+
+It should print `Matched gold labels for 300 of 300 questions` (or close). If it stops with a "matched" error, copy the message and ask Claude.
+
+**2. Get a free Groq API key** (no credit card):
+
+1. Go to [console.groq.com](https://console.groq.com) and sign up.
+2. Open **API Keys** → **Create API Key**, and copy it. Treat it like a password: never put it in a file you commit.
+
+**3. Put the key in your terminal** (do this in every new terminal window):
+
+```bash
+# Mac / Linux / Git Bash
+export GROQ_API_KEY=paste-your-key-here
+
+# Windows PowerShell
+$env:GROQ_API_KEY="paste-your-key-here"
+```
+
+**4. Run it** on the first 100 claims:
+
+```bash
+python -m ragbench --config configs/scifact-answer.yaml
+```
+
+Results land in `results/scifact-answer/`: `answers.md` (the table), `answers_by_setup.png` (the chart), and `answers_detail.csv` (every claim, what the AI said, and whether it was right: great for finding examples for a post).
+
+**If it stops with "rate limit" or "daily limit":** that's the free tier's cap. Every finished answer is saved in `.cache/llm/`, so run the same command again later (or tomorrow) and it continues where it stopped. Free-tier limits change often; check your current ones at console.groq.com under **Settings → Limits**.
+
+**5. Grow to all 300 claims:** in `configs/scifact-answer.yaml`, change `max_questions: 100` to `max_questions: null` and rerun. The first 100 answers come from the cache, so only the new 200 claims cost calls. Results from 100 claims are rougher (about ±8 points), so call them "early results" if you post before the full run.
+
+**Other free options:** the config file has commented-out settings for Google Gemini's free tier and for a local model with [Ollama](https://ollama.com) (fully offline, no key). Switch by changing `base_url` and `model`, and `api_key_env` for Gemini.
+
+---
+
 ## Stuck?
 
 | Problem | Fix |
@@ -195,4 +239,6 @@ SciFact has 5,183 science abstracts and 300 test questions. Put the results tabl
 | `No module named ragbench` | Run commands from inside the `rag-benchmark` folder |
 | `No module named yaml` (or similar) | Activate the venv (Part 2, step 3), then `pip install -r requirements.txt` |
 | `git push` rejected | Run `git pull origin main --rebase`, then `git push` again |
+| `Environment variable GROQ_API_KEY is not set` | Do Part 6, step 3 in the same terminal window you run ragbench from |
+| `HTTP 401` from the LLM | The API key is wrong or was deleted: create a new one |
 | Anything else | Copy the full error message and ask Claude |

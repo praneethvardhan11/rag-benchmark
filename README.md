@@ -32,6 +32,57 @@ New to the project? Start with **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
 **Does a reranker help?** Not here. Adding a cross-encoder reranker (`ms-marco-MiniLM-L-6-v2`) to the best setup lowered MRR slightly (0.664 to 0.658) and made queries 18x slower (13 ms to 224 ms). The likely reason is a domain mismatch: the reranker was trained on web search queries, not scientific claims, and the hybrid search was already ranking well. Lesson: measure rerankers on your own data before adding the latency. Full table: [results/scifact-rerank/results.md](results/scifact-rerank/results.md).
 
+### Answer quality: does better retrieval give better answers? (new)
+
+Retrieval scores say whether the right abstract was found. This stage checks what an LLM does with it. For each SciFact claim, a free LLM reads the top 5 abstracts from a retrieval setup and answers **SUPPORT**, **CONTRADICT** or **NOT_ENOUGH_INFO**, citing the abstracts it used. ragbench grades every answer against SciFact's own gold labels, so no LLM judge is needed.
+
+The grading is fair to the LLM: if the abstracts it was shown contain the gold evidence, the right answer is that evidence's label; if they don't, the right answer is NOT_ENOUGH_INFO, and anything else counts as a **hallucinated verdict**.
+
+<!-- RESULTS: fill in after running configs/scifact-answer.yaml (results/scifact-answer/answers.md) -->
+_Results coming soon: first run on 100 claims with Llama 3.3 70B on Groq's free tier._
+
+| Metric | What it means |
+|---|---|
+| Evidence found | Share of claims where the shown abstracts include gold evidence |
+| Verdict accuracy | Share of claims answered correctly |
+| Accuracy when found | Verdict accuracy when the evidence was shown |
+| Correct abstention | When evidence was missing, share answered NOT_ENOUGH_INFO |
+| Hallucinated verdict | When evidence was missing, share answered SUPPORT or CONTRADICT anyway |
+| Citation precision / recall | Did it cite the gold abstracts, and all of the ones it was shown? |
+| Invalid citations | Share of answers citing an abstract it was never shown |
+| Format failures | Share of replies that weren't valid JSON with a known verdict |
+
+The exact prompt (from [`ragbench/answering.py`](ragbench/answering.py)):
+
+```text
+You are checking a scientific claim against research abstracts.
+
+Claim: {claim}
+
+Abstracts:
+{passages}
+
+Decide using ONLY the abstracts above:
+- SUPPORT if they show the claim is true
+- CONTRADICT if they show the claim is false
+- NOT_ENOUGH_INFO if they do not settle it
+
+Cite only doc ids that appear above. Reply with JSON only, no other text:
+{"verdict": "SUPPORT" | "CONTRADICT" | "NOT_ENOUGH_INFO", "cited_docs": ["<doc id>", ...]}
+```
+
+Run it (needs the labeled SciFact download and a free API key; see [GETTING_STARTED.md](GETTING_STARTED.md#part-6-answer-quality-with-a-free-llm-30-minutes-then-a-few-days-of-runs)):
+
+```bash
+python3 scripts/download_scifact.py
+export GROQ_API_KEY=your-key
+python3 -m ragbench --config configs/scifact-answer.yaml
+```
+
+Every LLM reply is cached in `.cache/llm/`: if a free-tier limit stops the run, rerun the same command and it continues. Switch provider (Groq, Gemini, Ollama, OpenAI) with two lines in the config: `base_url` and `model`.
+
+**Known limitation:** evidence is judged per whole abstract, so the comparison uses chunk size 2000 (whole SciFact abstracts). A smaller chunk could hold part of a gold abstract without its key sentences.
+
 ### Sample data (10 documents, 30 questions, top 3 results)
 
 Semantic search reached a 100% hit rate, vs. 97% for keyword search, which missed questions phrased differently from the documents ("get my money back" vs. "refund"). Full table: [results/sample/results.md](results/sample/results.md).
@@ -60,7 +111,7 @@ cd rag-benchmark
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                                # 14 tests
+pytest                                                # 48 tests, offline
 python3 -m ragbench --config configs/quickstart.yaml  # keyword only, 1 second
 python3 -m ragbench --config configs/sample.yaml      # full comparison
 ```
@@ -101,7 +152,8 @@ docker run --rm -v "$PWD/results:/app/results" ragbench
 - [x] Fix latency measurement (add model warm-up)
 - [x] Cross-encoder reranker
 - [ ] More embedding models (BGE, E5)
-- [ ] Answer-quality scoring with an LLM judge
+- [x] Answer-quality scoring against gold labels (claim verification)
+- [ ] Answer-quality scoring with an LLM judge, for your own documents
 - [ ] Vector database backends (FAISS, Pinecone)
 
 ## License
