@@ -1,0 +1,96 @@
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "space"))
+
+from demo_core import DemoSearch, filter_graded, gold_docs, headline, load_graded  # noqa: E402
+
+from ragbench.data import Document, Question  # noqa: E402
+
+DOCS = [
+    Document("1", "Aspirin and heart attacks. Aspirin lowers the risk of heart attack in adults."),
+    Document("2", "Vitamin C and colds. Vitamin C does not prevent the common cold."),
+    Document("3", "Bananas. Bananas are rich in potassium."),
+]
+QUESTIONS = [Question("Aspirin lowers heart attack risk", frozenset({"1"}), label="SUPPORT", evidence_docs={"1": "SUPPORT"})]
+
+
+def fake_embed(texts):
+    vocab = ["aspirin", "vitamin", "banana"]
+    return np.array([[float(w in t.lower()) for w in vocab] + [0.01] for t in texts])
+
+
+def test_search_returns_three_methods_with_gold_marks():
+    core = DemoSearch(DOCS, fake_embed, questions=QUESTIONS)
+    out = core.search("Aspirin lowers heart attack risk", k=2)
+    assert set(out) == {"keyword", "meaning", "hybrid"}
+    top = out["hybrid"][0]
+    assert top.doc_id == "1" and top.is_gold
+    assert top.title == "Aspirin and heart attacks"
+    assert "lowers the risk" in top.snippet
+
+
+def test_search_typed_claim_has_no_gold():
+    core = DemoSearch(DOCS, fake_embed, questions=QUESTIONS)
+    out = core.search("bananas potassium", k=1)
+    assert out["keyword"][0].doc_id == "3"
+    assert not any(h.is_gold for hits in out.values() for h in hits)
+
+
+def test_search_empty_query_returns_nothing():
+    core = DemoSearch(DOCS, fake_embed, questions=QUESTIONS)
+    assert core.search("   ", k=3) == {"keyword": [], "meaning": [], "hybrid": []}
+
+
+def test_gold_docs_matches_claim_text_loosely():
+    assert gold_docs("  aspirin lowers HEART attack risk ", QUESTIONS) == frozenset({"1"})
+    assert gold_docs("something else", QUESTIONS) == frozenset()
+
+
+ROWS = [
+    {"setup": "hybrid/2000", "claim": "A", "expected": "SUPPORT", "verdict": "SUPPORT", "correct": "True",
+     "cited_docs": "1", "shown_docs": "1 2", "gold_docs": "1", "format_ok": "True", "reply": "{}"},
+    {"setup": "hybrid/2000", "claim": "B", "expected": "NOT_ENOUGH_INFO", "verdict": "CONTRADICT", "correct": "False",
+     "cited_docs": "999", "shown_docs": "2 3", "gold_docs": "", "format_ok": "True", "reply": "{}"},
+    {"setup": "hybrid/2000", "claim": "C", "expected": "CONTRADICT", "verdict": "SUPPORT", "correct": "False",
+     "cited_docs": "2", "shown_docs": "2", "gold_docs": "2", "format_ok": "True", "reply": "{}"},
+]
+
+
+def _write_csv(path, rows):
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def test_load_and_filter_graded(tmp_path):
+    p = tmp_path / "answers_detail.csv"
+    _write_csv(p, ROWS)
+    rows = load_graded(p)
+    assert [r["claim"] for r in filter_graded(rows, "all")] == ["A", "B", "C"]
+    assert [r["claim"] for r in filter_graded(rows, "correct")] == ["A"]
+    assert [r["claim"] for r in filter_graded(rows, "wrong")] == ["B", "C"]
+    assert [r["claim"] for r in filter_graded(rows, "overconfident")] == ["B"]
+    assert filter_graded([r for r in rows if r["claim"] == "A"], "overconfident") == []
+    assert rows[0]["correct"] is True and rows[1]["cited_docs"] == ["999"]
+
+
+def test_headline_numbers_come_from_files(tmp_path):
+    p = tmp_path / "answers_detail.csv"
+    _write_csv(p, ROWS)
+    res = tmp_path / "results.csv"
+    _write_csv(res, [
+        {"retriever": "hybrid", "chunk_size": "2000", "hit_rate": "0.85", "mrr": "0.664"},
+        {"retriever": "bm25", "chunk_size": "2000", "hit_rate": "0.80", "mrr": "0.628"},
+    ])
+    h = headline(load_graded(p), res)
+    assert h["claims"] == 3
+    assert h["verdict_accuracy"] == pytest.approx(1 / 3)
+    assert h["accuracy_when_found"] == pytest.approx(1 / 2)   # A right, C wrong; B had no evidence
+    assert h["overconfident"] == 1 and h["no_info_claims"] == 1
+    assert h["best_retriever"] == "hybrid" and h["best_hit_rate"] == pytest.approx(0.85)
