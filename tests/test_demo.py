@@ -152,3 +152,67 @@ def test_build_space_fails_clearly_without_answers(tmp_path):
     (tmp_path / "results" / "scifact-answer" / "answers_detail.csv").unlink()
     with pytest.raises(SystemExit, match="answers_detail.csv"):
         build(tmp_path, tmp_path / "space_build")
+
+
+# ---------- review fixes ----------
+
+
+def test_space_short_description_fits_hub_limit():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import re as _re
+
+    import build_space
+
+    desc = _re.search(r"short_description: (.*)", build_space.SPACE_README).group(1)
+    assert len(desc) <= 60
+    assert "huggingface-cli" not in Path(build_space.__file__).read_text()
+
+
+def test_search_note_distinguishes_scifact_claim_with_no_hit():
+    pytest.importorskip("gradio")
+    from app import render_search
+
+    qs = QUESTIONS + [Question("Bananas cure everything", frozenset({"99"}), label="NOT_ENOUGH_INFO", evidence_docs={})]
+    core = DemoSearch(DOCS, fake_embed, questions=qs)
+    html = render_search(core, "Bananas cure everything")  # SciFact claim whose answer-key doc no search finds
+    assert "Your own claim" not in html and "None of the three searches" in html
+    html_typed = render_search(core, "Completely new claim about bananas")
+    assert "Your own claim" in html_typed
+
+
+def test_headline_skips_excluded_rows_and_filters_setup(tmp_path):
+    rows = ROWS + [
+        dict(ROWS[0], claim="M", expected="", verdict="SUPPORT", correct="False", gold_docs="1"),  # excluded (mixed)
+        dict(ROWS[0], setup="bm25/2000", claim="A"),
+    ]
+    p = tmp_path / "answers_detail.csv"
+    _write_csv(p, rows)
+    graded = load_graded(p, setup="hybrid/2000")
+    assert [r["claim"] for r in graded] == ["A", "B", "C", "M"]
+    res = tmp_path / "results.csv"
+    _write_csv(res, [{"retriever": "hybrid", "chunk_size": "2000", "hit_rate": "0.85", "mrr": "0.664"}])
+    h = headline(graded, res)
+    assert h["claims"] == 3  # M excluded like the benchmark does
+    assert h["accuracy_when_found"] == pytest.approx(1 / 2)
+
+
+def test_precomputed_vectors_give_same_results(tmp_path):
+    from demo_core import chunk_vectors
+
+    vecs = chunk_vectors(DOCS, fake_embed)
+    a = DemoSearch(DOCS, fake_embed, questions=QUESTIONS)
+    calls = []
+    b = DemoSearch(DOCS, lambda t: calls.append(len(t)) or fake_embed(t), questions=QUESTIONS, vectors=vecs)
+    assert calls == []  # nothing embedded at start-up
+    q = "Aspirin lowers heart attack risk"
+    assert [h.doc_id for h in a.search(q, 3)["meaning"]] == [h.doc_id for h in b.search(q, 3)["meaning"]]
+    assert [h.doc_id for h in a.search(q, 3)["hybrid"]] == [h.doc_id for h in b.search(q, 3)["hybrid"]]
+
+
+def test_build_space_saves_vectors(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from build_space import build
+
+    _fake_repo(tmp_path)
+    out = build(tmp_path, tmp_path / "space_build", embed=fake_embed)
+    assert np.load(out / "data" / "vectors.npy").shape[0] == 1

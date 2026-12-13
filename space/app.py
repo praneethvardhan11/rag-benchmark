@@ -53,11 +53,12 @@ def render_search(core: DemoSearch, query: str) -> str:
             + "".join(_card(h, i) for i, h in enumerate(hits, 1))
             + "</div>"
         )
-    note = (
-        "<p>Green = the abstract SciFact's answer key links to this claim. ✅ = that search found it in the top 5.</p>"
-        if any(h.is_gold for hits in results.values() for h in hits)
-        else "<p>Your own claim: no answer key, so nothing is marked green.</p>"
-    )
+    if not core.has_answer_key(query):
+        note = "<p>Your own claim: no answer key, so nothing is marked green.</p>"
+    elif any(h.is_gold for hits in results.values() for h in hits):
+        note = "<p>Green = the abstract SciFact's answer key links to this claim. ✅ = that search found it in the top 5.</p>"
+    else:
+        note = "<p>None of the three searches found this claim's answer-key abstract in the top 5: a retrieval miss.</p>"
     return note + '<div class="cols">' + "".join(cols) + "</div>"
 
 
@@ -91,18 +92,25 @@ def build_app(core: DemoSearch, graded: list[dict], numbers: dict) -> gr.Blocks:
         gr.Markdown(
             f"# ragbench: which retrieval setup actually works for RAG?\n"
             f"On SciFact (5,183 science abstracts), **{numbers['best_retriever']} search found the right abstract "
-            f"{numbers['best_hit_rate']:.0%} of the time** (top 10). When it did, an LLM judged the claim correctly "
-            f"**{numbers['accuracy_when_found']:.0%}** of the time, but on claims no abstract settles it still gave "
-            f"a verdict **{numbers['overconfident']} of {numbers['no_info_claims']}** times. "
+            f"in its top 10 for {numbers['best_hit_rate']:.0%} of claims**. When the right abstract was among the 5 "
+            f"an LLM read, it judged the claim correctly **{numbers['accuracy_when_found']:.0%}** of the time, but on "
+            f"claims no abstract settles it still gave a verdict **{numbers['overconfident']} of "
+            f"{numbers['no_info_claims']}** times. "
             f"[Code and full results on GitHub]({GITHUB})"
         )
         with gr.Tab("Try the search"):
             with gr.Row():
                 pick = gr.Dropdown(claims, label="Pick a SciFact claim", value=None)
-                typed = gr.Textbox(label="…or type your own claim", placeholder="e.g. Vitamin D reduces the risk of fractures")
+                typed = gr.Textbox(
+                    label="…or type your own claim",
+                    placeholder="e.g. Vitamin D reduces the risk of fractures",
+                    max_length=500,
+                )
+            go = gr.Button("Search", variant="primary")
             out = gr.HTML(render_search(core, ""))
             pick.change(lambda c: render_search(core, c or ""), pick, out)
             typed.submit(lambda t: render_search(core, t), typed, out)
+            go.click(lambda t: render_search(core, t), typed, out)
         with gr.Tab("See how the AI did"):
             gr.Markdown(
                 f"{numbers['claims']} claims answered by an LLM from the top 5 hybrid-search abstracts, graded against "
@@ -129,12 +137,18 @@ def main() -> None:
     from ragbench.data import load_documents, load_questions
     from ragbench.retrievers import sentence_transformer_embedder
 
+    import numpy as np
+
     here = Path(__file__).resolve().parent / "data"
-    print("Embedding 5,183 abstracts (about a minute on first start)...")
+    vectors_file = here / "vectors.npy"
+    vectors = np.load(vectors_file) if vectors_file.exists() else None
+    if vectors is None:
+        print("No precomputed vectors: embedding 5,183 abstracts (a few minutes on free CPU)...")
     core = DemoSearch(
         load_documents(here / "docs"),
         sentence_transformer_embedder("all-MiniLM-L6-v2"),
         questions=load_questions(here / "questions.jsonl"),
+        vectors=vectors,
     )
     graded = load_graded(here / "answers_detail.csv")
     build_app(core, graded, headline(graded, here / "results.csv")).launch(css=CSS)

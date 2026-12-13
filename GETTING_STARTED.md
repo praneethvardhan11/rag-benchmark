@@ -66,7 +66,7 @@ This takes a few minutes the first time (it downloads PyTorch for the embedding 
 pytest
 ```
 
-You should see `69 passed`.
+You should see `72 passed, 2 skipped` (the 2 skipped tests check the web demo and need gradio).
 
 **6. Run your first benchmark** (keyword search only, takes one second):
 
@@ -262,13 +262,13 @@ A free [Hugging Face Space](https://huggingface.co/spaces) runs the demo in `spa
 ```bash
 pip install -U huggingface_hub
 hf auth login                      # paste the token when asked
-python scripts/build_space.py      # creates space_build/ from your data and saved results
+python scripts/build_space.py      # embeds the abstracts once and creates space_build/ (1-2 minutes)
 hf upload YOUR-USERNAME/ragbench-demo space_build . --repo-type=space
 ```
 
 (If `hf` isn't found, use `huggingface-cli login` and `huggingface-cli upload` with the same arguments.)
 
-**5. Wait for it to start:** open `https://huggingface.co/spaces/YOUR-USERNAME/ragbench-demo`. The first start installs packages and embeds the abstracts: about 3–5 minutes. Then try a claim from the list.
+**5. Wait for it to start:** open `https://huggingface.co/spaces/YOUR-USERNAME/ragbench-demo`. The first start installs packages: about 3–5 minutes. Later starts take seconds to a minute. Then try a claim from the list.
 
 **6. Share it:** put the link in your README, resume and LinkedIn. After a new benchmark run, repeat step 4 to update the demo.
 

@@ -5,6 +5,8 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
+
 from ragbench.chunking import chunk_documents
 from ragbench.data import Document, Question
 from ragbench.metrics import unique_docs
@@ -40,19 +42,37 @@ def split_title(text: str) -> tuple[str, str]:
     return (title.strip(), body.strip()) if sep else ("", text.strip())
 
 
+def chunk_vectors(docs: list[Document], embed, chunk_size: int = 2000) -> np.ndarray:
+    """Embed the demo's chunks ahead of time (scripts/build_space.py), so the Space starts fast."""
+    return np.asarray(embed([c.text for c in chunk_documents(docs, chunk_size, 0)]), dtype=np.float32)
+
+
 class DemoSearch:
-    def __init__(self, docs: list[Document], embed, questions: list[Question] | None = None, chunk_size: int = 2000):
+    def __init__(
+        self,
+        docs: list[Document],
+        embed,
+        questions: list[Question] | None = None,
+        chunk_size: int = 2000,
+        vectors: np.ndarray | None = None,
+    ):
         self.docs = {d.doc_id: d for d in docs}
         self.questions = questions or []
         chunks = chunk_documents(docs, chunk_size, 0)
-        dense = DenseRetriever(embed)
-        self.retrievers = {
-            "keyword": BM25Retriever(),
-            "meaning": dense,
-            "hybrid": HybridRetriever([BM25Retriever(), dense]),
-        }
-        self.retrievers["keyword"].index(chunks)
-        self.retrievers["hybrid"].index(chunks)  # indexes its own BM25 and the shared dense retriever
+        keyword, hybrid_keyword, dense = BM25Retriever(), BM25Retriever(), DenseRetriever(embed)
+        keyword.index(chunks)
+        hybrid_keyword.index(chunks)
+        if vectors is not None:  # precomputed: only queries get embedded
+            if len(vectors) != len(chunks):
+                raise ValueError(f"vectors has {len(vectors)} rows but there are {len(chunks)} chunks: rebuild the Space")
+            dense.chunks = chunks
+            dense.vectors = vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
+        else:
+            dense.index(chunks)
+        self.retrievers = {"keyword": keyword, "meaning": dense, "hybrid": HybridRetriever([hybrid_keyword, dense])}
+
+    def has_answer_key(self, query: str) -> bool:
+        return bool(gold_docs(query, self.questions))
 
     def hit(self, doc_id: str, gold: frozenset[str], snippet_chars: int = 320) -> Hit:
         doc = self.docs.get(doc_id)
@@ -73,11 +93,14 @@ class DemoSearch:
         return out
 
 
-def load_graded(path: str | Path) -> list[dict]:
+def load_graded(path: str | Path, setup: str = "hybrid/2000") -> list[dict]:
+    """Saved answers for one retrieval setup (a run can answer with several)."""
     rows = []
     with open(path, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             r = dict(r)
+            if r.get("setup", setup) != setup:
+                continue
             r["correct"] = r["correct"] == "True"
             for key in ("cited_docs", "shown_docs", "gold_docs"):
                 r[key] = r[key].split()
@@ -100,8 +123,9 @@ def filter_graded(rows: list[dict], kind: str) -> list[dict]:
 
 
 def headline(graded: list[dict], results_csv: str | Path) -> dict:
+    graded = [r for r in graded if r["expected"]]  # the benchmark leaves out claims with conflicting evidence
     found = [r for r in graded if set(r["shown_docs"]) & set(r["gold_docs"])]
-    with open(results_csv, newline="") as f:
+    with open(results_csv, newline="", encoding="utf-8") as f:
         retrieval = list(csv.DictReader(f))
     best = max(retrieval, key=lambda r: (float(r["mrr"]), float(r["hit_rate"])))
     return {

@@ -1,7 +1,7 @@
 """Assemble the Hugging Face Space for the live demo into space_build/.
 
     python scripts/build_space.py
-    huggingface-cli upload <your-username>/ragbench-demo space_build . --repo-type=space
+    hf upload <your-username>/ragbench-demo space_build . --repo-type=space
 
 Needs the SciFact download (scripts/download_scifact.py) and an answer-quality run
 (configs/scifact-answer.yaml) first: the demo shows those saved results.
@@ -25,7 +25,7 @@ python_version: "3.11"
 app_file: app.py
 pinned: false
 license: mit
-short_description: Which retrieval setup works best for RAG, and how an LLM answers
+short_description: Compare RAG retrieval methods and LLM answers
 ---
 
 # ragbench live demo
@@ -46,7 +46,9 @@ sentence-transformers>=3.0
 """
 
 
-def build(repo: Path, out: Path) -> Path:
+def build(repo: Path, out: Path, embed=None) -> Path:
+    """Copy the demo, the ragbench package and the data into `out`. With `embed`, also save
+    data/vectors.npy so the Space starts in seconds instead of re-embedding every abstract."""
     repo, out = Path(repo), Path(out)
     needed = {
         repo / "data" / "scifact" / "docs": "run: python scripts/download_scifact.py",
@@ -68,6 +70,15 @@ def build(repo: Path, out: Path) -> Path:
     shutil.copy2(repo / "data" / "scifact" / "questions.jsonl", data / "questions.jsonl")
     shutil.copy2(repo / "results" / "scifact-answer" / "answers_detail.csv", data / "answers_detail.csv")
     shutil.copy2(repo / "results" / "scifact-answer" / "results.csv", data / "results.csv")
+    if embed is not None:
+        import numpy as np
+
+        sys.path.insert(0, str(repo))
+        sys.path.insert(0, str(out))
+        from demo_core import chunk_vectors
+        from ragbench.data import load_documents
+
+        np.save(data / "vectors.npy", chunk_vectors(load_documents(data / "docs"), embed))
     (out / "README.md").write_text(SPACE_README.format(gradio=GRADIO_VERSION), encoding="utf-8")
     (out / "requirements.txt").write_text(REQUIREMENTS.format(gradio=GRADIO_VERSION), encoding="utf-8")
     return out
@@ -75,5 +86,9 @@ def build(repo: Path, out: Path) -> Path:
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
-    path = build(root, root / "space_build")
-    print(f"Built the Space in {path}. Next: huggingface-cli upload <your-username>/ragbench-demo space_build . --repo-type=space")
+    sys.path.insert(0, str(root))
+    from ragbench.retrievers import sentence_transformer_embedder
+
+    print("Embedding the abstracts once, so the Space starts fast (a minute or two)...")
+    path = build(root, root / "space_build", embed=sentence_transformer_embedder("all-MiniLM-L6-v2"))
+    print(f"Built the Space in {path}. Next: hf upload <your-username>/ragbench-demo space_build . --repo-type=space")

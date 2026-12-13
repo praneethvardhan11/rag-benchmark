@@ -8,7 +8,7 @@ Every team building a RAG system asks the same questions: what chunk size? Keywo
 
 New to the project? Start with **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
-**Live demo:** <!-- DEMO_LINK --> try it in your browser: compare keyword, meaning and hybrid search on any science claim, and browse how an LLM answered 100 graded claims. No install needed. (Coming soon: see [GETTING_STARTED.md, Part 7](GETTING_STARTED.md#part-7-put-a-live-demo-online-free-30-minutes) to deploy your own.)
+**Live demo:** <!-- DEMO_LINK --> a browser demo (compare keyword, meaning and hybrid search on any science claim, and browse how an LLM answered 100 graded claims) is in [`space/`](space/); see [GETTING_STARTED.md, Part 7](GETTING_STARTED.md#part-7-put-a-live-demo-online-free-30-minutes) to deploy it free on Hugging Face Spaces.
 
 ## Results
 
@@ -128,7 +128,7 @@ cd rag-benchmark
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                                # 69 tests, offline
+pytest                                                # 74 tests, offline (2 demo UI tests skip without gradio)
 python3 -m ragbench --config configs/quickstart.yaml  # keyword only, 1 second
 python3 -m ragbench --config configs/sample.yaml      # full comparison
 ```
