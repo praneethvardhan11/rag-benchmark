@@ -18,6 +18,8 @@ import urllib.request
 from pathlib import Path
 from typing import Callable, Protocol
 
+from . import __version__
+
 DAILY_LIMIT_SECONDS = 300  # a Retry-After longer than this means a daily (not per-minute) limit
 RESUME_HINT = "Every finished call is cached, so rerunning the same command resumes where it stopped."
 
@@ -102,7 +104,8 @@ class ChatClient:
         body = json.dumps(
             {"model": self.model, "temperature": self.temperature, "messages": [{"role": "user", "content": prompt}]}
         ).encode()
-        headers = {"Content-Type": "application/json"}
+        # A named User-Agent: Cloudflare in front of some providers (Groq) rejects urllib's default one.
+        headers = {"Content-Type": "application/json", "User-Agent": f"ragbench/{__version__}"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
 

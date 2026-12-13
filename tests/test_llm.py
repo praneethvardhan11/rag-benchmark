@@ -107,3 +107,11 @@ def test_ssl_context_trusts_certifi_bundle():
     ctx = ssl_context()
     assert ctx.cert_store_stats()["x509_ca"] > 0
     assert ctx.verify_mode.name == "CERT_REQUIRED"
+
+
+def test_requests_send_a_user_agent():
+    """Groq sits behind Cloudflare, which rejects Python's default urllib User-Agent (error 1010)."""
+    t = FakeTransport([(200, {}, ok_body("hi"))])
+    ChatClient("http://x/v1", "m", transport=t).complete("p")
+    _, headers, _ = t.requests[0]
+    assert headers["User-Agent"].startswith("ragbench/")
