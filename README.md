@@ -38,8 +38,22 @@ Retrieval scores say whether the right abstract was found. This stage checks wha
 
 The grading is fair to the LLM: if the abstracts it was shown contain the gold evidence, the right answer is that evidence's label; if they don't, the right answer is NOT_ENOUGH_INFO, and anything else counts as a **hallucinated verdict**. About a third of SciFact's claims are "not enough info" claims that no abstract settles, so they test whether the LLM admits that even when the abstracts look related.
 
-<!-- RESULTS: fill in after running configs/scifact-answer.yaml (results/scifact-answer/answers.md) -->
-_Results coming soon: first run on 100 claims with gpt-oss-120b on Groq's free tier._
+**Early results** (first 100 SciFact claims, hybrid search, top 5 abstracts, `openai/gpt-oss-120b` on Groq's free tier, December 2026; 100 claims means roughly ±8 points):
+
+![Answer quality](results/scifact-answer/answers_by_setup.png)
+
+| Claims | Evidence found | Verdict accuracy | Accuracy when found | No-info claims answered correctly | Citation precision | Citation recall | Invalid citations | Format failures |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 91% | 76% | 92% (54 of 59) | 57% (20 of 35) | 63% | 95% | 0% | 0% |
+
+**Key findings**
+
+- **When retrieval found the evidence, the LLM was right 92% of the time.** Most remaining errors were not wrong verdicts on evidence it saw.
+- **It struggled to say "not enough info".** On the 35 claims that SciFact's annotators say the cited abstracts don't settle, it gave a definite verdict 15 times (43%). Many of these are textbook facts ("A deficiency of vitamin B12 increases blood levels of homocysteine") where the model likely answered from what it already knows rather than from the abstracts. That is a grounding failure, not necessarily a false statement, and it is exactly what a RAG system over private documents must avoid.
+- **Citations: it found the evidence (95% recall) but over-cited** (63% precision): it often listed related abstracts alongside the gold one. It never cited an abstract it wasn't shown, and every reply was valid JSON.
+- **Retrieval misses were rare:** hybrid search missed the evidence for only 6 of 65 claims, too few to measure abstention on them reliably (it abstained on 2).
+
+Full table: [results/scifact-answer/answers.md](results/scifact-answer/answers.md) · every claim, verdict and citation: [answers_detail.csv](results/scifact-answer/answers_detail.csv).
 
 | Metric | What it means |
 |---|---|

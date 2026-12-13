@@ -1,0 +1,374 @@
+setup,claim,expected,verdict,correct,cited_docs,shown_docs,gold_docs,format_ok,reply
+hybrid/2000,0-dimensional biomaterials show inductive properties.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,803312 25404036 6863070 10608397 29638116,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,"1,000 genomes project enables mapping of genetic sequence variation consisting of rare variants with larger penetrance effects than common variants.",SUPPORT,NOT_ENOUGH_INFO,False,2739854 14717500 23389795,2739854 14717500 23389795 4632921 13519661,14717500,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": [""doc 2739854"", ""doc 14717500"", ""doc 23389795""]
+}"
+hybrid/2000,1/2000 in UK have abnormal PrP positivity.,SUPPORT,SUPPORT,True,13734012,13734012 18617259 18340282 11718220 33257464,13734012,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 13734012""]
+}"
+hybrid/2000,5% of perinatal mortality is due to low birth weight.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,1263446 7662395 33257464 17450673 28633594,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,A deficiency of vitamin B12 increases blood levels of homocysteine.,NOT_ENOUGH_INFO,SUPPORT,False,33409100,33409100 18557974 42441846 16252863 11705328,,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""33409100""]
+}"
+hybrid/2000,A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.,CONTRADICT,CONTRADICT,True,18174210,18174210 40913091 45218443 6315132,18174210,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 18174210""]
+}"
+hybrid/2000,"A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",CONTRADICT,CONTRADICT,True,13734012,18617259 11349166 5850219 13734012 13959707,13734012,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 13734012""]
+}"
+hybrid/2000,ADAR1 binds to Dicer to cleave pre-miRNA.,SUPPORT,SUPPORT,True,5953485,5953485 5702790 1333643 15590539 23913146,5953485,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 5953485""]
+}"
+hybrid/2000,AIRE is expressed in some skin tumors.,SUPPORT,SUPPORT,True,12580014,12580014 39559521 25738896 18488986 4561402,12580014,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 12580014""]
+}"
+hybrid/2000,ALDH1 expression is associated with better breast cancer outcomes.,CONTRADICT,CONTRADICT,True,45638119,45638119 7821634 25973484 21439640 9394119,45638119,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 45638119""]
+}"
+hybrid/2000,ALDH1 expression is associated with poorer prognosis in breast cancer.,SUPPORT,SUPPORT,True,45638119,45638119 7821634 29366489 21439640 25973484,45638119,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 45638119""]
+}"
+hybrid/2000,AMP-activated protein kinase (AMPK) activation increases inflammation-related fibrosis in the lungs.,CONTRADICT,CONTRADICT,True,3973445 49556906,3973445 49556906 1590744 3419709 38533515,49556906,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 3973445"", ""doc 49556906""]
+}"
+hybrid/2000,APOE4 expression in iPSC-derived neurons increases AlphaBeta production and tau phosphorylation causing GABA neuron degeneration.,SUPPORT,SUPPORT,True,4709641,4709641 22185730 22116439 4459491 35520219,4709641,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 4709641""]
+}"
+hybrid/2000,"APOE4 expression in iPSC-derived neurons increases AlphaBeta production and tau phosphorylation, delaying GABA neuron degeneration.",CONTRADICT,CONTRADICT,True,4709641,4709641 22185730 22116439 4459491 35520219,4709641,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 4709641""]
+}"
+hybrid/2000,Activation of PPM1D suppresses p53 function.,SUPPORT,SUPPORT,True,5956380 4414547,11903247 5956380 21307488 4414547 9169645,4414547 5956380,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""5956380"", ""4414547""]
+}"
+hybrid/2000,Activator-inhibitor pairs are provided dorsally by Admpchordin.,NOT_ENOUGH_INFO,SUPPORT,False,6076903,6076903 18895793 16705338 8997410 2533768,,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""6076903""]
+}"
+hybrid/2000,"Active H. pylori urease has a polymeric structure that compromises two subunits, UreA and UreB.",NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,4387784 13965483 25657127 26488879 37768883,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Albendazole is used to treat lymphatic filariasis.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,1215116 20610557 18321590 17327939 46926352,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Alizarin forms hydrogen bonds with residues involved in PGAM1 substrate binding.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,18810195 30208015 21754541 35531883 33720691,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,All hematopoietic stem cells segregate their chromosomes randomly.,SUPPORT,SUPPORT,True,4381486,4381486 34982259 25516011 92499 13116880,4381486,True,"{""verdict"": ""SUPPORT"", ""cited_docs"": [""doc 4381486""]}"
+hybrid/2000,Angiotensin converting enzyme inhibitors are associated with increased risk for functional renal insufficiency.,SUPPORT,SUPPORT,True,6157837,6157837 14584755 1759213 25816994 26199970,6157837,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 6157837""]
+}"
+hybrid/2000,Anthrax spores can be disposed of easily after they are dispersed.,CONTRADICT,CONTRADICT,True,33872649,33872649 2140513 23801039 20101846 23686039,33872649,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""33872649""]
+}"
+hybrid/2000,Antibiotic induced alterations in the gut microbiome reduce resistance against Clostridium difficile,SUPPORT,SUPPORT,True,6372244 4465735,6372244 4465735 32454714 6173523 52805891,6372244,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 6372244"", ""doc 4465735""]
+}"
+hybrid/2000,Antiretroviral therapy reduces rates of tuberculosis across a broad range of CD4 strata.,SUPPORT,SUPPORT,True,4883040,4883040 7111021 31363207 32012666,4883040,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 4883040""]
+}"
+hybrid/2000,Arginine 90 in p150n is important for interaction with EB1.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,21598000 35231675 293661 38623601 7549811,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Arterioles have a larger lumen diameter than venules.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,4890578 79447 23513718 1122279 243694,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Articles published in open access format are less likely to be cited than traditional journals.,CONTRADICT,CONTRADICT,True,27768226,27768226 4688277,27768226,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""27768226""]
+}"
+hybrid/2000,Articles published in open access format are more likely to be cited than traditional journals.,SUPPORT,SUPPORT,True,27768226,27768226 4688277,27768226,True,"{""verdict"": ""SUPPORT"", ""cited_docs"": [""27768226""]}"
+hybrid/2000,Aspirin inhibits the production of PGE2.,NOT_ENOUGH_INFO,SUPPORT,False,3866315,6945691 21181273 15648443 7613033 3866315,,True,"{""verdict"": ""SUPPORT"", ""cited_docs"": [""3866315""]}"
+hybrid/2000,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",SUPPORT,SUPPORT,True,16280642,12640810 16280642 86694016 9507605 17934082,16280642,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""16280642""]
+}"
+hybrid/2000,Asymptomatic visual impairment screening in elderly populations does not lead to improved vision.,SUPPORT,SUPPORT,True,26016929,26016929 457630 21914176 26067999,26016929,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 26016929""]
+}"
+hybrid/2000,Auditory entrainment is strengthened when people see congruent visual and auditory information.,SUPPORT,SUPPORT,True,14437255,14437255 6955746 38794814 10624000,14437255,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""14437255""]
+}"
+hybrid/2000,Autologous transplantation of mesenchymal stem cells causes a higher rate of opportunistic infections than induction therapy with anti-interleukin-2 receptor antibodies.,CONTRADICT,CONTRADICT,True,10582939,10582939 19511011 24795767 40164383,10582939,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""10582939""]
+}"
+hybrid/2000,Autologous transplantation of mesenchymal stem cells causes fewer opportunistic infections than induction therapy with anti-interleukin-2 receptor antibodies.,SUPPORT,SUPPORT,True,10582939,10582939 19511011 40164383 43587663,10582939,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""10582939""]
+}"
+hybrid/2000,Autologous transplantation of mesenchymal stem cells has lower rates of rejection than induction therapy with anti-interleukin-2 receptor antibodies.,SUPPORT,SUPPORT,True,10582939,10582939 40164383 24825841 2388819,10582939,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""10582939""]
+}"
+hybrid/2000,Autophagy declines in aged organisms.,SUPPORT,SUPPORT,True,1084345 10012166 56528795,1084345 10012166 52887689 15728433 56528795,1084345,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""1084345"", ""10012166"", ""56528795""]
+}"
+hybrid/2000,Bariatric surgery has a positive impact on mental health.,SUPPORT,SUPPORT,True,18872233 43220289,18872233 43220289 19071857 29022271,18872233,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""18872233"", ""43220289""]
+}"
+hybrid/2000,Basophils counteract disease development in patients with systemic lupus erythematosus (SLE).,CONTRADICT,CONTRADICT,True,12670680,12670680 28015516 28149602 14938990 5448119,12670680,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""12670680""]
+}"
+hybrid/2000,Birth-weight is positively associated with breast cancer.,SUPPORT,SUPPORT,True,17450673 16322674 37480103,37480103 17450673 16322674 25973484,16322674 17450673 23557241 27123743,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 17450673"", ""doc 16322674"", ""doc 37480103""]
+}"
+hybrid/2000,Blocking the interaction between TDP-43 and respiratory complex I proteins ND3 and ND6 leads to increased TDP-43-induced neuronal loss.,CONTRADICT,CONTRADICT,True,16966326,16966326 9217800 23052989 13380011 32985041,16966326,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 16966326""]
+}"
+hybrid/2000,Bone marrow cells contribute to adult macrophage compartments.,CONTRADICT,SUPPORT,False,24707550,8137081 12827098 188911 3495456 24707550,12827098,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 24707550""]
+}"
+hybrid/2000,Breast cancer development is determined exclusively by genetic factors.,CONTRADICT,CONTRADICT,True,18340282 21874312 27123743,18340282 21874312 3285322 27123743 2015126,18340282,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""18340282"", ""21874312"", ""27123743""]
+}"
+hybrid/2000,CCL19 is absent within dLNs.,NOT_ENOUGH_INFO,CONTRADICT,False,2177022,13778710 15414628 19307912 29347970 2177022,,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 2177022""]
+}"
+hybrid/2000,CHEK2 is not associated with breast cancer.,SUPPORT,NOT_ENOUGH_INFO,False,13519661,13519661 7821634 313403 1171121 4886637,13519661,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": [""13519661""]
+}"
+hybrid/2000,CR is associated with higher methylation age.,CONTRADICT,CONTRADICT,True,4434951 22038539,4434951 14475235 7808055 11935250 22038539,22038539,True,"{""verdict"": ""CONTRADICT"", ""cited_docs"": [""doc 4434951"", ""doc 22038539""]}"
+hybrid/2000,CRP is not predictive of postoperative mortality following Coronary Artery Bypass Graft (CABG) surgery.,NOT_ENOUGH_INFO,CONTRADICT,False,27054878 20887554,27054878 750781 20887554 9846940 13625993,,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 27054878"", ""doc 20887554""]
+}"
+hybrid/2000,CX3CR1 on the Th2 cells impairs T cell survival,CONTRADICT,CONTRADICT,True,21366394,21366394 21363424 6961811 22210434 41877386,21366394,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""21366394""]
+}"
+hybrid/2000,CX3CR1 on the Th2 cells promotes T cell survival,SUPPORT,SUPPORT,True,21366394,21366394 21363424 22210434 41877386 45414636,21366394,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""21366394""]
+}"
+hybrid/2000,CX3CR1 on the Th2 cells promotes airway inflammation.,SUPPORT,SUPPORT,True,21366394,21366394 20311968 40365566 696006 1800734,21366394,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 21366394""]
+}"
+hybrid/2000,CX3CR1 on the Th2 cells suppresses airway inflammation.,CONTRADICT,CONTRADICT,True,21366394,21366394 40365566 20311968 696006 1800734,21366394,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 21366394""]
+}"
+hybrid/2000,Carriers of the alcohol aldehyde dehydrogenase deficiency mutation drink less that non-carries.,SUPPORT,SUPPORT,True,3067015,3067015 11457219 38028419 19487477 45638119,3067015,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 3067015""]
+}"
+hybrid/2000,Cataract and trachoma are the primary cause of blindness in Southern Sudan.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,7655029 10536636 29090823,7655029 10536636 29090823 457630,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": [""7655029"", ""10536636"", ""29090823""]
+}"
+hybrid/2000,Cell autonomous sex determination in somatic cells does not occur in Galliformes.,CONTRADICT,CONTRADICT,True,4388470,4388470 12232678 36708463 28390999 23581096,4388470,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 4388470""]
+}"
+hybrid/2000,Cell autonomous sex determination in somatic cells occurs in Passeriformes.,SUPPORT,NOT_ENOUGH_INFO,False,,4388470 23581096 12232678 29641682 37822406,4388470,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Cells lacking clpC have a defect in sporulation efficiency in Bacillus subtilis.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,4942718 12881593 34386619 17416520 12824568,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Cells undergoing methionine restriction may activate miRNAs.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,28704738 4463811 2251426 6820680 21909315,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Cellular aging closely links to an older appearance.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,22264117 615047 516867 3230557 1848452,14079881,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Chenodeosycholic acid treatment increases whole-body energy expenditure.,SUPPORT,SUPPORT,True,1568684,1568684 23369842 21993510 14865329 4463811,1568684,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 1568684""]
+}"
+hybrid/2000,Chenodeosycholic acid treatment reduces whole-body energy expenditure.,CONTRADICT,CONTRADICT,True,1568684,1568684 23369842 21993510 33918970 14865329,1568684,True,"{""verdict"": ""CONTRADICT"", ""cited_docs"": [""doc 1568684""]}"
+hybrid/2000,"Chronic aerobic exercise alters endothelial function, improving vasodilating mechanisms mediated by NO.",NOT_ENOUGH_INFO,SUPPORT,False,32322418 25822299 46743299,32322418 25822299 46743299 35271381,10697096 1122279,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""32322418"", ""25822299"", ""46743299""]
+}"
+hybrid/2000,Cold exposure increases BAT recruitment.,NOT_ENOUGH_INFO,SUPPORT,False,36838958,970012 13000926 36838958 1568684 34121231,,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 36838958""]
+}"
+hybrid/2000,Cold exposure reduces BAT recruitment.,NOT_ENOUGH_INFO,CONTRADICT,False,36838958 4319174,970012 13000926 36838958 1568684 4319174,,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 36838958"", ""doc 4319174""]
+}"
+hybrid/2000,Combination nicotine replacement therapies with varenicline or bupropion lead to significantly higher long-term abstinence rates at 52 weeks than varenicline monotherapy.,CONTRADICT,CONTRADICT,True,11614737,11614737 5114940,11614737,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 11614737""]
+}"
+hybrid/2000,Combining phosphatidylinositide 3-kinase and MEK 1/2 inhibitors is effective at treating KRAS mutant tumors.,SUPPORT,SUPPORT,True,4961038 4920376,4961038 4920376 85665741 1285713,14241418 4961038,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""4961038"", ""4920376""]
+}"
+hybrid/2000,Commelina yellow mottle virus' (ComYMV) genome consists of 7489 baise pairs.,SUPPORT,SUPPORT,True,14376683,14376683 83667891 37677954 1383826 87986426,14376683,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""14376683""]
+}"
+hybrid/2000,Crossover hot spots are not found within gene promoters in Saccharomyces cerevisiae.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,10874408 4305576 35861290 32638085 27134931,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Crosstalk between dendritic cells (DCs) and innate lymphoid cells (ILCs) is important in the regulation of intestinal homeostasis.,SUPPORT,SUPPORT,True,29423324 20310709,29423324 20310709 1022115 24044977 22791348,20310709,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""29423324"", ""20310709""]
+}"
+hybrid/2000,Cytochrome c is released from the mitochondrial intermembrane space to cytosol during apoptosis.,SUPPORT,SUPPORT,True,39381118 34439544,39381118 23403754 23887844 34439544 8654183,39381118,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""39381118"", ""34439544""]
+}"
+hybrid/2000,Cytosolic proteins bind to iron-responsive elements on mRNAs coding for DMT1. Cytosolic proteins bind to iron-responsive elements on mRNAs coding for proteins involved in iron uptake.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,16120395 4421742 3553087 15551129 23727313,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,DMRT1 is a sex-determining gene that is epigenetically regulated by the MHM region.,NOT_ENOUGH_INFO,SUPPORT,False,4085204,4085204 13639330 36708463 28390999 19572798,,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 4085204""]
+}"
+hybrid/2000,De novo assembly of sequence data has more specific contigs than unassembled sequence data.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,14464451 32770503 17447653 13123189 15966318,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Deamination of cytidine to uridine on the minus strand of viral DNA results in catastrophic G-to-A mutations in the viral genome.,NOT_ENOUGH_INFO,SUPPORT,False,544971 2638387,544971 2638387 15319019 24896957,4347374,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 544971"", ""doc 2638387""]
+}"
+hybrid/2000,Deleting Raptor reduces G-CSF levels.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,2014909 4658268 22174015 24612804 23816832,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Deletion of αvβ8 does not result in a spontaneous inflammatory phenotype.,SUPPORT,SUPPORT,True,17997584,17997584 20460020 40323148 15405204 35764259,17997584,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""17997584""]
+}"
+hybrid/2000,Dexamethasone decreases risk of postoperative bleeding.,CONTRADICT,CONTRADICT,True,23349986,23349986 24211561 36288526 15948830,23349986,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""23349986"", ""23349986""]
+}"
+hybrid/2000,Diabetic patients with acute coronary syndrome experience increased short-term and long-term risk for bleeding events.,SUPPORT,CONTRADICT,False,23783727,5884524 23783727 7873737 7640792,5884524,True,"{""verdict"": ""CONTRADICT"", ""cited_docs"": [""23783727""]}"
+hybrid/2000,Discrimination between the initiator and elongation tRNAs depends on the translation initiation factor IF3.,NOT_ENOUGH_INFO,SUPPORT,False,16927286,16927286 2479538 23342686 30261663 23604601,,True,"{""verdict"": ""SUPPORT"", ""cited_docs"": [""16927286""]}"
+hybrid/2000,Downregulation and mislocalization of Scribble prevents cell transformation and mammary tumorigenesis.,NOT_ENOUGH_INFO,CONTRADICT,False,8774475,8774475 34103335 1866911 1241113 18953920,,True,"{""verdict"": ""CONTRADICT"", ""cited_docs"": [""8774475""]}"
+hybrid/2000,During the primary early antibody response activated B cells migrate toward the inner-and outer paracortical areas where oxysterol accumulation is generated by stromal cells.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,38587347 5003144 15488881 37182501 15058155,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Enhanced early production of inflammatory chemokines improves viral control in the lung.,SUPPORT,SUPPORT,True,19005293,19005293 3835423 40365566 219475 12370881,19005293,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 19005293""]
+}"
+hybrid/2000,Epidemiological disease burden from noncommunicable diseases is more prevalent in low economic settings.,NOT_ENOUGH_INFO,CONTRADICT,False,581832,51972698 8582337 12428497 581832 14319754,,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""581832""]
+}"
+hybrid/2000,Epigenetic modulating agents (EMAs) modulate antitumor immune response in a cancer model system.,SUPPORT,SUPPORT,True,1032372 9767444 9955779,1032372 9767444 9955779 1196631 24726600,9955779,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""1032372"", ""9767444"", ""9955779""]
+}"
+hybrid/2000,Errors in peripheral IV drug administration are most common during bolus administration and multiple-step medicine preparations.,SUPPORT,SUPPORT,True,16495649,16495649 21260231 34544514 42404093 12258338,16495649,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 16495649""]
+}"
+hybrid/2000,Ethanol stress decreases the expression of IBP in bacteria.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,1148122 21602220 471735 22153455 34386619,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Exposure to fine particulate air pollution is relate to anxiety prevalence.,SUPPORT,SUPPORT,True,791050,791050 471921 42387637 32357890,791050,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 791050""]
+}"
+hybrid/2000,Febrile seizures increase the threshold for development of epilepsy.,NOT_ENOUGH_INFO,CONTRADICT,False,14924526,14924526 116792 29723642 1410197 13757347,,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""14924526""]
+}"
+hybrid/2000,Febrile seizures reduce the threshold for development of epilepsy.,NOT_ENOUGH_INFO,SUPPORT,False,14924526,14924526 29723642 116792 13757347 1410197,,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""14924526""]
+}"
+hybrid/2000,Female carriers of the Apolipoprotein E4 (APOE4) allele have increased risk for dementia.,SUPPORT,SUPPORT,True,6309659,4709641 20937018 18852643 6309659 12443371,6309659,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 6309659""]
+}"
+hybrid/2000,Flexible molecules experience greater steric hindrance in the tumor microenviroment than rigid molecules.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,14768471 5839365 1065627 39728826 12866641,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,FoxO3a activation in neuronal death is mediated by reactive oxygen species (ROS).,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,19922508 2543135 23887844 25251625 1941721,28937856,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Free histones are degraded by a Rad53-dependent mechanism once DNA has been replicated.,SUPPORT,SUPPORT,True,14637235,14637235 12588500 406733 8267678 8331432,14637235,True,"{""verdict"": ""SUPPORT"", ""cited_docs"": [""doc 14637235""]}"
+hybrid/2000,Functional consequences of genomic alterations due to Myelodysplastic syndrome (MDS) are poorly understood due to the lack of an animal model.,NOT_ENOUGH_INFO,CONTRADICT,False,5765455,2359152 24466904 39851630 5765455 5782614,,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 5765455""]
+}"
+hybrid/2000,Fz/PCP-dependent Pk localizes to the anterior membrane of neuroectoderm cells during zebrafish neuralation,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,4423559 4932668 5395426 18575183 22178316,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Fz/PCP-dependent Pk localizes to the anterior membrane of notochord cells during zebrafish neuralation.,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,4423559 18575183 4932668 5395426 5944514,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,GATA-3 is important for hematopoietic stem cell (HSC) function.,SUPPORT,SUPPORT,True,10165258,10165258 13116880 5415832 19583924 10015292,10165258,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""doc 10165258""]
+}"
+hybrid/2000,Gene expression does not vary appreciably across genetically identical cells.,NOT_ENOUGH_INFO,CONTRADICT,False,9154703 16237005 8290760,9154703 16237005 8290760 4378885 17702490,12804937 464511,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""9154703"", ""16237005"", ""8290760""]
+}"
+hybrid/2000,Glycolysis is one of the primary glycometabolic pathways in cells.,NOT_ENOUGH_INFO,SUPPORT,False,23576165 195689757 8724666 8477699 23148978,23576165 195689757 8724666 8477699 23148978,18678095,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""23576165"", ""195689757"", ""8724666"", ""8477699"", ""23148978""]
+}"
+hybrid/2000,Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune response when there are increased levels of Ca2+ in the cytosol.,NOT_ENOUGH_INFO,CONTRADICT,False,14767844,14767844 34854444 2506153 3788528 10562341,,True,"{
+  ""verdict"": ""CONTRADICT"",
+  ""cited_docs"": [""doc 14767844""]
+}"
+hybrid/2000,HNF4A mutations can cause diabetes in mutant carriers by the age of 14 years,NOT_ENOUGH_INFO,NOT_ENOUGH_INFO,True,,56893404 1576955 2138843 14864285 10326242,,True,"{
+  ""verdict"": ""NOT_ENOUGH_INFO"",
+  ""cited_docs"": []
+}"
+hybrid/2000,Headaches are not correlated with cognitive impairment.,SUPPORT,SUPPORT,True,17930286,17930286 24865781 6191684 24510595,17930286,True,"{
+  ""verdict"": ""SUPPORT"",
+  ""cited_docs"": [""17930286""]
+}"
