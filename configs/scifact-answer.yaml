@@ -18,18 +18,21 @@ chunking:
 answer:
   setups:
     - {retriever: hybrid, chunk_size: 2000}
-    - {retriever: dense,  chunk_size: 2000}
-    - {retriever: bm25,   chunk_size: 2000}
+  #  - {retriever: dense,  chunk_size: 2000}
+  # - {retriever: bm25,   chunk_size: 2000}
   context_k: 5                   # abstracts shown to the LLM per claim
   max_questions: 100             # start with 100 claims; later set to null for all 300 (cached replies are reused)
   cache_dir: .cache/llm
   llm:
     # Groq free tier (no credit card). Model names and limits change: check console.groq.com.
+    # llama-3.3-70b-versatile was retired on 2026-08-16; Groq's replacement is openai/gpt-oss-120b.
     base_url: https://api.groq.com/openai/v1
-    model: llama-3.3-70b-versatile
+    model: openai/gpt-oss-120b
     api_key_env: GROQ_API_KEY
     temperature: 0
-    requests_per_minute: 4       # keeps ~2.5k-token prompts under the free per-minute token limit
+    requests_per_minute: 2       # ~3k tokens per call incl. reasoning; stays under the free per-minute token limit
+    extra_body:
+      reasoning_effort: low      # gpt-oss "thinks" before answering; low keeps it short to save free tokens
 
     # Google Gemini free tier (OpenAI-compatible endpoint). Use a current model name from ai.google.dev.
     # base_url: https://generativelanguage.googleapis.com/v1beta/openai

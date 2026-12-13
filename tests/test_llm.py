@@ -115,3 +115,20 @@ def test_requests_send_a_user_agent():
     ChatClient("http://x/v1", "m", transport=t).complete("p")
     _, headers, _ = t.requests[0]
     assert headers["User-Agent"].startswith("ragbench/")
+
+
+def test_extra_body_is_sent_and_changes_cache_key(tmp_path):
+    """Provider-specific options (e.g. Groq's reasoning_effort for gpt-oss) go into the request body."""
+    t = FakeTransport([(200, {}, ok_body("hi"))])
+    ChatClient("http://x/v1", "m", transport=t, extra_body={"reasoning_effort": "low"}).complete("p")
+    _, _, body = t.requests[0]
+    assert body["reasoning_effort"] == "low"
+    assert body["messages"][0]["content"] == "p"
+
+
+def test_build_client_cache_key_includes_extra_body(tmp_path):
+    from ragbench.__main__ import build_client
+
+    a = build_client({"base_url": "http://x/v1", "model": "m"}, tmp_path)
+    b = build_client({"base_url": "http://x/v1", "model": "m", "extra_body": {"reasoning_effort": "low"}}, tmp_path)
+    assert a._path("p") != b._path("p")

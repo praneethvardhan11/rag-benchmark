@@ -73,12 +73,14 @@ class ChatClient:
         timeout_s: float = 60,
         max_retries: int = 5,
         requests_per_minute: float | None = None,
+        extra_body: dict | None = None,
         transport: Transport | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
     ):
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model, self.temperature = model, temperature
+        self.extra_body = dict(extra_body or {})
         self.timeout_s, self.max_retries = timeout_s, max_retries
         self.min_interval = 60.0 / requests_per_minute if requests_per_minute else 0.0
         self.transport = transport or urllib_transport
@@ -101,9 +103,9 @@ class ChatClient:
         self._last_request = self.clock()
 
     def complete(self, prompt: str) -> str:
-        body = json.dumps(
-            {"model": self.model, "temperature": self.temperature, "messages": [{"role": "user", "content": prompt}]}
-        ).encode()
+        payload = {"model": self.model, "temperature": self.temperature, "messages": [{"role": "user", "content": prompt}]}
+        payload.update(self.extra_body)  # provider-specific options, e.g. {"reasoning_effort": "low"}
+        body = json.dumps(payload).encode()
         # A named User-Agent: Cloudflare in front of some providers (Groq) rejects urllib's default one.
         headers = {"Content-Type": "application/json", "User-Agent": f"ragbench/{__version__}"}
         if self.api_key:

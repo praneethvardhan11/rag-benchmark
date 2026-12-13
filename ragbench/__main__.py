@@ -63,8 +63,11 @@ def build_client(llm_cfg: dict, cache_dir: str) -> CachedClient:
         api_key_env=llm_cfg.get("api_key_env"),
         temperature=llm_cfg.get("temperature", 0.0),
         requests_per_minute=llm_cfg.get("requests_per_minute"),
+        extra_body=llm_cfg.get("extra_body"),
     )
     key = (llm_cfg["base_url"].rstrip("/"), llm_cfg["model"], llm_cfg.get("temperature", 0.0))
+    if llm_cfg.get("extra_body"):
+        key += (llm_cfg["extra_body"],)
     return CachedClient(client, cache_dir, key)
 
 

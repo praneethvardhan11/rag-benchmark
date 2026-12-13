@@ -66,7 +66,7 @@ This takes a few minutes the first time (it downloads PyTorch for the embedding 
 pytest
 ```
 
-You should see `58 passed`.
+You should see `60 passed`.
 
 **6. Run your first benchmark** (keyword search only, takes one second):
 
@@ -204,7 +204,7 @@ It should print `Matched gold labels for 300 of 300 questions` (or close). If it
 
 1. Go to [console.groq.com](https://console.groq.com) and sign up.
 2. Open **API Keys** → **Create API Key**, and copy it. Treat it like a password: never put it in a file you commit.
-3. Check the model is still offered: open **Settings → Limits** and look for `llama-3.3-70b-versatile` and its daily limits. Groq changes models and free limits often. If it's gone, pick another listed model and put its name in `model:` in `configs/scifact-answer.yaml`.
+3. Check the model is still offered: open **Settings → Limits** and look for `openai/gpt-oss-120b` and its daily limits. Groq changes models and free limits often. If it's gone, pick another listed model and put its name in `model:` in `configs/scifact-answer.yaml`.
 
 **3. Put the key in your terminal** (do this in every new terminal window):
 

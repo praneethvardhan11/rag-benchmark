@@ -39,7 +39,7 @@ Retrieval scores say whether the right abstract was found. This stage checks wha
 The grading is fair to the LLM: if the abstracts it was shown contain the gold evidence, the right answer is that evidence's label; if they don't, the right answer is NOT_ENOUGH_INFO, and anything else counts as a **hallucinated verdict**. About a third of SciFact's claims are "not enough info" claims that no abstract settles, so they test whether the LLM admits that even when the abstracts look related.
 
 <!-- RESULTS: fill in after running configs/scifact-answer.yaml (results/scifact-answer/answers.md) -->
-_Results coming soon: first run on 100 claims with Llama 3.3 70B on Groq's free tier._
+_Results coming soon: first run on 100 claims with gpt-oss-120b on Groq's free tier._
 
 | Metric | What it means |
 |---|---|
@@ -112,7 +112,7 @@ cd rag-benchmark
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                                # 58 tests, offline
+pytest                                                # 60 tests, offline
 python3 -m ragbench --config configs/quickstart.yaml  # keyword only, 1 second
 python3 -m ragbench --config configs/sample.yaml      # full comparison
 ```
