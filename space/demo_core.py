@@ -26,11 +26,11 @@ def _norm(text: str) -> str:
 
 
 def gold_docs(claim: str, questions: list[Question]) -> frozenset[str]:
-    """Gold evidence docs for a SciFact claim (empty for a claim typed by a visitor)."""
+    """Answer-key docs for a SciFact claim (empty for a claim typed by a visitor)."""
     key = _norm(claim)
     for q in questions:
         if _norm(q.question) == key:
-            return frozenset(q.evidence_docs or q.relevant_docs)
+            return frozenset(q.relevant_docs)  # the answer key the retrieval benchmark grades against
     return frozenset()
 
 
@@ -109,7 +109,8 @@ def headline(graded: list[dict], results_csv: str | Path) -> dict:
         "verdict_accuracy": sum(r["correct"] for r in graded) / len(graded),
         "accuracy_when_found": sum(r["correct"] for r in found) / len(found) if found else float("nan"),
         "no_info_claims": sum(r["expected"] == "NOT_ENOUGH_INFO" and not r["gold_docs"] for r in graded),
-        "overconfident": sum(_overconfident(r) for r in graded),
+        # Only claims no abstract settles (not retrieval misses), to match the README's "15 of 35".
+        "overconfident": sum(_overconfident(r) and not r["gold_docs"] for r in graded),
         "best_retriever": best["retriever"],
         "best_hit_rate": float(best["hit_rate"]),
         "best_mrr": float(best["mrr"]),

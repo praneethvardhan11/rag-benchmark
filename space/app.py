@@ -33,7 +33,7 @@ CSS = """
 
 
 def _card(h, rank: int) -> str:
-    gold = ' <span class="tag">✔ correct abstract</span>' if h.is_gold else ""
+    gold = ' <span class="tag">✔ answer-key abstract</span>' if h.is_gold else ""
     title = html.escape(h.title or f"Document {h.doc_id}")
     return (
         f'<div class="card{" gold" if h.is_gold else ""}"><div class="t">{rank}. {title}{gold}</div>'
@@ -54,7 +54,7 @@ def render_search(core: DemoSearch, query: str) -> str:
             + "</div>"
         )
     note = (
-        "<p>Green = an abstract SciFact's experts marked as the evidence for this claim. ✅ = found in the top 5.</p>"
+        "<p>Green = the abstract SciFact's answer key links to this claim. ✅ = that search found it in the top 5.</p>"
         if any(h.is_gold for hits in results.values() for h in hits)
         else "<p>Your own claim: no answer key, so nothing is marked green.</p>"
     )

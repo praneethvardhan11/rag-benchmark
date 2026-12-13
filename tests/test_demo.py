@@ -88,9 +88,10 @@ def test_headline_numbers_come_from_files(tmp_path):
         {"retriever": "hybrid", "chunk_size": "2000", "hit_rate": "0.85", "mrr": "0.664"},
         {"retriever": "bm25", "chunk_size": "2000", "hit_rate": "0.80", "mrr": "0.628"},
     ])
-    h = headline(load_graded(p), res)
-    assert h["claims"] == 3
-    assert h["verdict_accuracy"] == pytest.approx(1 / 3)
+    rows = load_graded(p) + [dict(load_graded(p)[1], claim="D", gold_docs=["7"])]  # retrieval miss, not a no-info claim
+    h = headline(rows, res)
+    assert h["claims"] == 4
+    assert h["verdict_accuracy"] == pytest.approx(1 / 4)
     assert h["accuracy_when_found"] == pytest.approx(1 / 2)   # A right, C wrong; B had no evidence
     assert h["overconfident"] == 1 and h["no_info_claims"] == 1
     assert h["best_retriever"] == "hybrid" and h["best_hit_rate"] == pytest.approx(0.85)
@@ -109,7 +110,45 @@ def test_app_builds_with_fake_data(tmp_path):
                                    "best_hit_rate": 0.85, "best_mrr": 0.664})
     assert isinstance(app, gr.Blocks)
     html = render_search(core, "Aspirin lowers heart attack risk")
-    assert "Hybrid" in html and "correct abstract" in html
+    assert "Hybrid" in html and "answer-key abstract" in html
     assert "Type a claim" in render_search(core, "")
     detail = render_answer(core, graded[1])
     assert "999" in detail and "NOT_ENOUGH_INFO" in detail and "❌" in detail
+
+
+def _fake_repo(root):
+    (root / "ragbench").mkdir()
+    (root / "ragbench" / "__init__.py").write_text("")
+    (root / "space").mkdir()
+    for name in ["app.py", "demo_core.py"]:
+        (root / "space" / name).write_text("# x")
+    (root / "data" / "scifact" / "docs").mkdir(parents=True)
+    (root / "data" / "scifact" / "docs" / "1.txt").write_text("T. body")
+    (root / "data" / "scifact" / "questions.jsonl").write_text("{}\n")
+    res = root / "results" / "scifact-answer"
+    res.mkdir(parents=True)
+    (res / "answers_detail.csv").write_text("a\n")
+    (res / "results.csv").write_text("a\n")
+
+
+def test_build_space_assembles_folder(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from build_space import build
+
+    _fake_repo(tmp_path)
+    out = build(tmp_path, tmp_path / "space_build")
+    for rel in ["app.py", "demo_core.py", "requirements.txt", "README.md", "ragbench/__init__.py",
+                "data/docs/1.txt", "data/questions.jsonl", "data/answers_detail.csv", "data/results.csv"]:
+        assert (out / rel).exists(), rel
+    readme = (out / "README.md").read_text()
+    assert readme.startswith("---\n") and "sdk: gradio" in readme and "CC BY-NC" in readme
+
+
+def test_build_space_fails_clearly_without_answers(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from build_space import build
+
+    _fake_repo(tmp_path)
+    (tmp_path / "results" / "scifact-answer" / "answers_detail.csv").unlink()
+    with pytest.raises(SystemExit, match="answers_detail.csv"):
+        build(tmp_path, tmp_path / "space_build")
