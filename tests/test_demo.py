@@ -94,3 +94,22 @@ def test_headline_numbers_come_from_files(tmp_path):
     assert h["accuracy_when_found"] == pytest.approx(1 / 2)   # A right, C wrong; B had no evidence
     assert h["overconfident"] == 1 and h["no_info_claims"] == 1
     assert h["best_retriever"] == "hybrid" and h["best_hit_rate"] == pytest.approx(0.85)
+
+
+def test_app_builds_with_fake_data(tmp_path):
+    gr = pytest.importorskip("gradio")
+    from app import build_app, render_answer, render_search
+
+    p = tmp_path / "answers_detail.csv"
+    _write_csv(p, ROWS)
+    core = DemoSearch(DOCS, fake_embed, questions=QUESTIONS)
+    graded = load_graded(p)
+    app = build_app(core, graded, {"claims": 3, "verdict_accuracy": 1 / 3, "accuracy_when_found": 0.5,
+                                   "no_info_claims": 1, "overconfident": 1, "best_retriever": "hybrid",
+                                   "best_hit_rate": 0.85, "best_mrr": 0.664})
+    assert isinstance(app, gr.Blocks)
+    html = render_search(core, "Aspirin lowers heart attack risk")
+    assert "Hybrid" in html and "correct abstract" in html
+    assert "Type a claim" in render_search(core, "")
+    detail = render_answer(core, graded[1])
+    assert "999" in detail and "NOT_ENOUGH_INFO" in detail and "❌" in detail
