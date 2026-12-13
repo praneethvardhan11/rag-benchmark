@@ -66,7 +66,7 @@ This takes a few minutes the first time (it downloads PyTorch for the embedding 
 pytest
 ```
 
-You should see `60 passed`.
+You should see `69 passed`.
 
 **6. Run your first benchmark** (keyword search only, takes one second):
 
@@ -242,6 +242,38 @@ For the fastest first result, comment out the `dense` and `bm25` lines under `se
 
 ---
 
+## Part 7: Put a live demo online (free, ~30 minutes)
+
+A free [Hugging Face Space](https://huggingface.co/spaces) runs the demo in `space/`: anyone can try the search comparison and browse the AI's answers, with no install. It makes no AI calls and holds no API key, so it never runs out.
+
+**1. Create a Hugging Face account** at [huggingface.co/join](https://huggingface.co/join) (free). Pick a username you're happy to put on your resume.
+
+**2. Create the Space:** click your profile picture → **New Space**.
+- Space name: `ragbench-demo`
+- License: MIT
+- SDK: **Gradio**
+- Hardware: **CPU basic (free)**
+- Visibility: Public → **Create Space**
+
+**3. Create an access token:** profile picture → **Settings → Access Tokens → Create new token** → type **Write** → copy it. Like your Groq key, keep it private.
+
+**4. Build and upload** (in your project terminal, with `.venv` active):
+
+```bash
+pip install -U huggingface_hub
+hf auth login                      # paste the token when asked
+python scripts/build_space.py      # creates space_build/ from your data and saved results
+hf upload YOUR-USERNAME/ragbench-demo space_build . --repo-type=space
+```
+
+(If `hf` isn't found, use `huggingface-cli login` and `huggingface-cli upload` with the same arguments.)
+
+**5. Wait for it to start:** open `https://huggingface.co/spaces/YOUR-USERNAME/ragbench-demo`. The first start installs packages and embeds the abstracts: about 3–5 minutes. Then try a claim from the list.
+
+**6. Share it:** put the link in your README, resume and LinkedIn. After a new benchmark run, repeat step 4 to update the demo.
+
+---
+
 ## Stuck?
 
 | Problem | Fix |
@@ -252,4 +284,5 @@ For the fastest first result, comment out the `dense` and `bm25` lines under `se
 | `git push` rejected | Run `git pull origin main --rebase`, then `git push` again |
 | `Environment variable GROQ_API_KEY is not set` | Do Part 6, step 3 in the same terminal window you run ragbench from |
 | `HTTP 401` from the LLM | The API key is wrong or was deleted: create a new one |
+| Space shows "Runtime error" | Open the Space's **Logs** tab, copy the last lines and ask Claude |
 | Anything else | Copy the full error message and ask Claude |

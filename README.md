@@ -8,6 +8,8 @@ Every team building a RAG system asks the same questions: what chunk size? Keywo
 
 New to the project? Start with **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
+**Live demo:** <!-- DEMO_LINK --> try it in your browser: compare keyword, meaning and hybrid search on any science claim, and browse how an LLM answered 100 graded claims. No install needed. (Coming soon: see [GETTING_STARTED.md, Part 7](GETTING_STARTED.md#part-7-put-a-live-demo-online-free-30-minutes) to deploy your own.)
+
 ## Results
 
 ### SciFact benchmark (5,183 scientific abstracts, 300 questions, top 10 results)
@@ -126,7 +128,7 @@ cd rag-benchmark
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                                # 60 tests, offline
+pytest                                                # 69 tests, offline
 python3 -m ragbench --config configs/quickstart.yaml  # keyword only, 1 second
 python3 -m ragbench --config configs/sample.yaml      # full comparison
 ```
